@@ -11,9 +11,9 @@ What GammaDesk has not done, cannot do, or does not guarantee. This list is inte
 
 ## Service coverage
 
-Discovery sees every registry entry in the current scan, but executable adapters exist for six services: Desearch (22), Chutes (64), SayGM (28), Engy (53), Hippius (75), Targon (4). Paid operations have no executable adapter at all in this build.
+Discovery sees every registry entry in the current scan. 24 services have a verified balance adapter: six service-specific adapters (Desearch 22, Chutes 64, SayGM 28, Engy 53, Hippius 75, Targon 4) and 18 manifest-verified gamma-balance services (listed in [services.md](services.md)). Paid operations (`desearch.web_search`, `chutes.chat_completions`) are implemented behind the authorization gate; none has been executed live.
 
-At the 2026-12-22 observation, 32 services were discovered and 27 manifests normalised cleanly. Counts change with chain state. A manifest declaring a capability is not evidence that the capability works.
+On 2026-12-22 scans found 32 and later 33 services, with 27 and 28 manifests normalised cleanly. Counts change with chain state. A manifest declaring a capability is not evidence that the capability works.
 
 ## Accounting limits
 
@@ -33,7 +33,7 @@ At the 2026-12-22 observation, 32 services were discovered and 27 manifests norm
 
 - Linux and WSL2 only. Native Windows is untested because the SDK ships no Windows wheels.
 - Tested on Python 3.14.4. The package metadata allows 3.11 and newer; other versions were not run in the final verification.
-- At the last full run: 92 offline tests and 13 live tests passed. The financial test marker exists and is deselected by default; coverage was 64 percent, with the network-heavy live paths exercised by the live suite rather than the offline one.
+- At the last full run: 112 offline tests and 13 live read-only tests passed. The financial test marker exists and is deselected by default. The network-heavy paths are exercised by the live suite rather than the offline one.
 - Service availability changes. A 200 seen in one test run is a point-in-time fact.
 
 ## Scope

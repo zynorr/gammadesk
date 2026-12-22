@@ -51,7 +51,8 @@ SN19 blockmachine, 23 Trishool, 24 ms.computer sandboxes, 26 Pocket, 34 Yugos, 5
 105 Beam, 116 Carbon, 118 Ditto, 127 Zils, 130 Atlasbox.
 
 Discovery covers every entry in the current registry scan; 24 services have a verified balance
-adapter. Paid operations are not implemented in this build.
+adapter. Paid operations (`gammadesk call ...`) exist behind the authorization gate; none has been
+executed live.
 
 ## Requirements
 
@@ -86,8 +87,8 @@ gammadesk balances             # all 24 verified services in one table
 gammadesk ledger               # local receipts with verification levels
 ```
 
-Commands that need a selected hotkey: `balance`, `models <service>` and the `gamma` subcommands.
-`discover`, `services`, `show`, `ledger` and the console work without one.
+Commands that need a selected hotkey: `balance`, `balances`, `models <service>`, `call` and the
+`gamma` subcommands. `discover`, `services`, `show`, `ledger` and the console work without one.
 
 Full walkthrough: [docs/getting-started.md](docs/getting-started.md). Every command and option:
 [docs/cli-reference.md](docs/cli-reference.md).

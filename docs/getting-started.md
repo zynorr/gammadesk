@@ -1,4 +1,4 @@
-﻿# Getting started
+# Getting started
 
 This guide takes you from a clean checkout to a signed balance read in about a minute of machine time, without spending anything.
 
@@ -102,8 +102,9 @@ The ledger records each request GammaDesk made with a verification level and, wh
 | Works with a wallet, no funds | Needs funds |
 |---|---|
 | `discover`, `services`, `show`, `ledger`, `console export`, `doctor`, `network` (no wallet needed at all) | Gamma mint and spend execution (gated; see gamma-payments.md) |
-| `balance <service>`, `models <service>` | Paid service calls (Desearch search, Chutes chat) |
+| `balance <service>`, `balances`, `models <service>` | `call desearch web` / `call chutes chat` execution (gated; needs credit plus an authorization file) |
 | `gamma balance`, `deposits`, `spent`, `quote`, and `mint`/`spend` with `--dry-run` | |
+| `call ... --dry-run` (prints the request and the authorization scope) | |
 
 ## Next steps
 
