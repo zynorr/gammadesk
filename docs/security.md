@@ -1,4 +1,4 @@
-﻿# Security
+# Security
 
 GammaDesk touches two sensitive surfaces: a wallet (signing only) and untrusted remote manifests. This page lists the protections that exist, how they are tested, and what they do not cover.
 
@@ -7,7 +7,7 @@ GammaDesk touches two sensitive surfaces: a wallet (signing only) and untrusted 
 - Keys are loaded only by the Bittensor SDK from `~/.bittensor/wallets`. GammaDesk reads wallet and hotkey names and public SS58 addresses; it never prints, stores, copies or transmits seeds or private keys.
 - btauth/1 headers are produced locally with `bt.http_auth.sign`; only the headers leave the machine.
 - Logs pass through a redaction filter that scrubs signature and credential-shaped strings. `wallet/signer.py` also offers a truncated header view for verbose output.
-- `.env` files, wallet directories, `authorization.json` and `ledger.db` are gitignored. Secret ignore patterns are root-anchored so they cannot match `src/gammadesk/wallet/` (a global `wallet/` pattern once excluded the wallet package from builds; the fix is covered by the build checks in the audit history).
+- `.env` files, wallet directories, `authorization.json` and `ledger.db` are gitignored. Secret ignore patterns are root-anchored so they cannot match `src/gammadesk/wallet/` (a global `wallet/` pattern once excluded the wallet package from builds; the release checklist includes a wheel content check).
 
 ## Manifest fetching
 

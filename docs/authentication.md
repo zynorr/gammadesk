@@ -1,4 +1,4 @@
-﻿# Authentication
+# Authentication
 
 ## Identity
 
@@ -47,7 +47,7 @@ Balance responses echo the hotkey: `{"hotkey": "5...", "credited_usd": "0.00", "
 
 ## Failure semantics
 
-During the audits the local signer and a live service both rejected the same classes of bad requests: replayed headers, wrong receiver, tampered signature, stale or future nonce, method or path mismatch, modified body and missing headers. The local tests reproduce these (see `tests/security/test_signer.py`); the live 401 responses were recorded against Desearch's balance endpoint. Clients should treat any 401 as an authentication problem, not retry blindly: re-sign a fresh request instead.
+The local signer and a live service reject the same classes of bad requests: replayed headers, wrong receiver, tampered signature, stale or future nonce, method or path mismatch, modified body and missing headers. The local tests reproduce these (see `tests/security/test_signer.py`); live 401 responses were observed against Desearch's balance endpoint. Treat any 401 as an authentication problem, not a retryable network error: re-sign a fresh request instead.
 
 ## Limits
 

@@ -1,4 +1,4 @@
-﻿# Limitations
+# Limitations
 
 What GammaDesk has not done, cannot do, or does not guarantee. This list is intentionally blunt; the README and docs repeat the same points where they are relevant.
 
@@ -34,7 +34,7 @@ At the 2026-12-22 observation, 32 services were discovered and 27 manifests norm
 - Linux and WSL2 only. Native Windows is untested because the SDK ships no Windows wheels.
 - Tested on Python 3.14.4. The package metadata allows 3.11 and newer; other versions were not run in the final verification.
 - At the last full run: 92 offline tests and 13 live tests passed. The financial test marker exists and is deselected by default; coverage was 64 percent, with the network-heavy live paths exercised by the live suite rather than the offline one.
-- Service availability changes. A 200 observed during an audit is a point-in-time fact.
+- Service availability changes. A 200 seen in one test run is a point-in-time fact.
 
 ## Scope
 
