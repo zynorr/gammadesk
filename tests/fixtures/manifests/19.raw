@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "blockmachine",
+  "description": "Paid JSON-RPC services on Bittensor Subnet 19. Unsigned POST / calls without an API key are served on the free tier and are not Gamma-paid.",
+  "publishers": [
+    {
+      "netuid": 19,
+      "hotkey": "5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs"
+    }
+  ],
+  "services": [
+    {
+      "type": "openapi",
+      "endpoint": "https://blockmachine.io/openapi.json"
+    }
+  ],
+  "payments": [
+    {
+      "type": "gamma",
+      "signature": "btauth/1",
+      "balance": "https://rpc.blockmachine.io/gamma/balance"
+    }
+  ],
+  "pricing": "https://blockmachine.io/pricing.json",
+  "docs": "https://blockmachine.io/llms.txt"
+}

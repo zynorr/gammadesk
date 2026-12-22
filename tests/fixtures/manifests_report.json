@@ -1,0 +1,1751 @@
+[
+ {
+  "netuid": 4,
+  "subnet_name": "Targon",
+  "hotkey": "5ERJLYPFSqWb7pv2NF64AnGjz5dL6DmJrsQ9WjiWy7ANrsJ8",
+  "url": "https://targon.com/bittensor/gamma.json",
+  "owner_flag": false,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://targon.com/bittensor/gamma.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 792,
+  "redirects": [],
+  "elapsed_ms": 984,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"Targon\",\n  \"description\": \"Rent confidential GPUs on Targon with SN4 gamma. Spend gamma at ",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Targon",
+  "m_desc": "Rent confidential GPUs on Targon with SN4 gamma. Spend gamma at this service from a hotkey to credit that hotkey's account ($1 per gamma), then call the API wit",
+  "publishers": [
+   {
+    "netuid": 4,
+    "hotkey": "5ERJLYPFSqWb7pv2NF64AnGjz5dL6DmJrsQ9WjiWy7ANrsJ8"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://targon.com/bittensor/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.targon.com/tha/v3/me/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": null,
+  "docs_field": "https://docs.targon.com/guides/how-to-pay#gamma",
+  "balance_field": "https://api.targon.com/tha/v3/me/balance",
+  "openapi_urls": [
+   "https://targon.com/bittensor/openapi.json"
+  ]
+ },
+ {
+  "netuid": 19,
+  "subnet_name": "blockmachine",
+  "hotkey": "5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs",
+  "url": "https://blockmachine.io/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://blockmachine.io/services.json",
+  "content_type": "application/json; charset=UTF-8",
+  "bytes": 689,
+  "redirects": [],
+  "elapsed_ms": 1252,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"blockmachine\",\n  \"description\": \"Paid JSON-RPC services on Bittensor Subnet 19. Unsigned PO",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "blockmachine",
+  "m_desc": "Paid JSON-RPC services on Bittensor Subnet 19. Unsigned POST / calls without an API key are served on the free tier and are not Gamma-paid.",
+  "publishers": [
+   {
+    "netuid": 19,
+    "hotkey": "5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://blockmachine.io/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://rpc.blockmachine.io/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://blockmachine.io/pricing.json",
+  "docs_field": "https://blockmachine.io/llms.txt",
+  "balance_field": "https://rpc.blockmachine.io/gamma/balance",
+  "openapi_urls": [
+   "https://blockmachine.io/openapi.json"
+  ]
+ },
+ {
+  "netuid": 22,
+  "subnet_name": "Desearch",
+  "hotkey": "5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP",
+  "url": "https://www.desearch.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://www.desearch.ai/services.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 1059,
+  "redirects": [],
+  "elapsed_ms": 906,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"Desearch\",\n  \"description\": \"Live AI, web, and X search APIs for agents, search products, r",
+  "json": true,
+  "top_keys": [
+   "console",
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Desearch",
+  "m_desc": "Live AI, web, and X search APIs for agents, search products, research tools, dashboards, and data workflows.",
+  "publishers": [
+   {
+    "netuid": 22,
+    "hotkey": "5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.desearch.ai/openapi.json"
+   },
+   {
+    "type": "mcp",
+    "endpoint": "https://mcp.desearch.ai/mcp",
+    "note": "The MCP server takes a Desearch API key or OAuth, not btauth/1. A hotkey calls the OpenAPI service."
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.desearch.ai/desearch/balance",
+    "note": "1 gamma = 1 USD. The first credited spend opens an account for the spending hotkey; sign requests with that hotkey (sr25519, receiver = the publisher hotkey). No sign-up or API key."
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.desearch.ai/pricing.json",
+  "docs_field": "https://www.desearch.ai/docs",
+  "balance_field": "https://api.desearch.ai/desearch/balance",
+  "openapi_urls": [
+   "https://api.desearch.ai/openapi.json"
+  ]
+ },
+ {
+  "netuid": 23,
+  "subnet_name": "Trishool",
+  "hotkey": "5HKsvivbcTKKTJEWQpsQD5Fur8CdyibHwZb8xQzrJw5rM28H",
+  "url": "https://api.trishool.ai/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://api.trishool.ai/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 803,
+  "redirects": [],
+  "elapsed_ms": 1621,
+  "raw_head": "{\"version\":1,\"name\":\"Trishool\",\"description\":\"Confidential inference on Bittensor subnet 23, in sealed TEE boxes, over a",
+  "json": true,
+  "top_keys": [
+   "description",
+   "keys",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Trishool",
+  "m_desc": "Confidential inference on Bittensor subnet 23, in sealed TEE boxes, over an OpenAI-compatible API.",
+  "publishers": [
+   {
+    "netuid": 23,
+    "hotkey": "5HKsvivbcTKKTJEWQpsQD5Fur8CdyibHwZb8xQzrJw5rM28H"
+   },
+   {
+    "netuid": 23,
+    "hotkey": "5Ec1rejBZbddU7qCUnA5KGFCsKaA7fNeSAdYNRbu7Pk8V7mb"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "name": "Trishool inference",
+    "description": "OpenAI-compatible chat completions.",
+    "endpoint": "https://api.trishool.ai/gamma/openapi.json",
+    "models": "https://api.trishool.ai/gamma/models",
+    "pricing": "https://api.trishool.ai/gamma/models"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.trishool.ai/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": null,
+  "docs_field": null,
+  "balance_field": "https://api.trishool.ai/gamma/balance",
+  "openapi_urls": [
+   "https://api.trishool.ai/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 24,
+  "subnet_name": "ms.computer",
+  "hotkey": "5ELAvsvXL9kU9CMzkFcRiqFjw3QGVgA7MrvEfcHsicv5WvWX",
+  "url": "https://api.ms.computer/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://api.ms.computer/services.json",
+  "content_type": "application/json",
+  "bytes": 891,
+  "redirects": [],
+  "elapsed_ms": 1568,
+  "raw_head": "{\"version\":1,\"name\":\"ms.computer sandboxes\",\"description\":\"Isolated Linux sandboxes (1 vCPU / 4 GiB / 10 GiB standard) o",
+  "json": true,
+  "top_keys": [
+   "description",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "ms.computer sandboxes",
+  "m_desc": "Isolated Linux sandboxes (1 vCPU / 4 GiB / 10 GiB standard) on Bittensor SN24 miners: create, exec, files, processes. Pay per second with gamma; sign requests w",
+  "publishers": [
+   {
+    "netuid": 24,
+    "hotkey": "5ELAvsvXL9kU9CMzkFcRiqFjw3QGVgA7MrvEfcHsicv5WvWX"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.ms.computer/openapi.json",
+    "spec": "https://api.ms.computer/openapi.json",
+    "base_url": "https://api.ms.computer",
+    "pricing": "https://api.ms.computer/v1/gamma/pricing"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.ms.computer/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.ms.computer/v1/gamma/pricing",
+  "docs_field": null,
+  "balance_field": "https://api.ms.computer/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.ms.computer/openapi.json",
+   "https://api.ms.computer/openapi.json"
+  ]
+ },
+ {
+  "netuid": 25,
+  "subnet_name": "UR",
+  "hotkey": "5CyQFykVpfa9xgZVGgBsiNUpjbo1EihBTSkPvDC1FZbL1wxG",
+  "url": "https://api.bringyour.com/pay/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://api.bringyour.com/pay/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 528,
+  "redirects": [],
+  "elapsed_ms": 1414,
+  "raw_head": "{\"version\":1,\"name\":\"URnetwork\",\"description\":\"A decentralized VPN and proxy network. UR Pro plans and data, paid from a",
+  "json": true,
+  "top_keys": [
+   "description",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "URnetwork",
+  "m_desc": "A decentralized VPN and proxy network. UR Pro plans and data, paid from an SN25 gamma deposit or over x402, entirely by API.",
+  "publishers": [
+   {
+    "netuid": 25,
+    "hotkey": "5CyQFykVpfa9xgZVGgBsiNUpjbo1EihBTSkPvDC1FZbL1wxG"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.bringyour.com",
+    "spec": "https://ur.io/openapi.yml"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "max_spend": "40",
+    "terms": "https://api.bringyour.com/pay/gamma/terms"
+   },
+   {
+    "type": "x402",
+    "skus": "https://api.bringyour.com/x402/skus"
+   }
+  ],
+  "gamma": true,
+  "btauth": false,
+  "pricing_field": null,
+  "docs_field": null,
+  "balance_field": null,
+  "openapi_urls": [
+   "https://ur.io/openapi.yml"
+  ]
+ },
+ {
+  "netuid": 26,
+  "subnet_name": "Pocket",
+  "hotkey": "5Ckq8we9tss4YbfhkhwjMnBjMJYcVAnipaCMn3sppuGsWYtH",
+  "url": "https://account.usepocket.fun/gamma/pocket.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://account.usepocket.fun/gamma/pocket.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 512,
+  "redirects": [],
+  "elapsed_ms": 1286,
+  "raw_head": "{\"version\":1,\"name\":\"Pocket\",\"description\":\"Pocket gives every agent its own cloud computer. Gamma spent at Pocket's ser",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Pocket",
+  "m_desc": "Pocket gives every agent its own cloud computer. Gamma spent at Pocket's service hotkey on subnet 26 becomes model credit for a Pocket account.",
+  "publishers": [
+   {
+    "netuid": 26,
+    "hotkey": "5Ckq8we9tss4YbfhkhwjMnBjMJYcVAnipaCMn3sppuGsWYtH"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://account.usepocket.fun/gamma/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://account.usepocket.fun/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": null,
+  "docs_field": "https://usepocket.fun",
+  "balance_field": "https://account.usepocket.fun/gamma/balance",
+  "openapi_urls": [
+   "https://account.usepocket.fun/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 28,
+  "subnet_name": "SayGM",
+  "hotkey": "5Evgh9QTXJLxYLusVy3tcY5S6Z3GgRSNDb9AzXUchX5dco3P",
+  "url": "https://saygm.com/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:01Z",
+  "status": 200,
+  "final_url": "https://saygm.com/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 696,
+  "redirects": [],
+  "elapsed_ms": 1974,
+  "raw_head": "{\"version\":1,\"name\":\"SayGM\",\"description\":\"Claude, GPT, Gemini and open models below list price. Works with your existin",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "keys",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "terms",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "SayGM",
+  "m_desc": "Claude, GPT, Gemini and open models below list price. Works with your existing OpenAI, Anthropic or Gemini SDK.",
+  "publishers": [
+   {
+    "netuid": 28,
+    "hotkey": "5Evgh9QTXJLxYLusVy3tcY5S6Z3GgRSNDb9AzXUchX5dco3P"
+   }
+  ],
+  "services": [
+   {
+    "type": "http",
+    "endpoint": "https://api.saygm.com",
+    "spec": "https://saygm.com/gamma/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.saygm.com/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.saygm.com/v1/models",
+  "docs_field": "https://saygm.com/gamma/guide.md",
+  "balance_field": "https://api.saygm.com/balance",
+  "openapi_urls": [
+   "https://saygm.com/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 34,
+  "subnet_name": "Yugos",
+  "hotkey": "5HjBSeeoz52CLfvDWDkzupqrYLHz1oToDPHjdmJjc4TF68LQ",
+  "url": "https://api.yugos.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:02Z",
+  "status": 200,
+  "final_url": "https://api.yugos.ai/services.json",
+  "content_type": "application/json",
+  "bytes": 641,
+  "redirects": [],
+  "elapsed_ms": 965,
+  "raw_head": "{\"version\":1,\"name\":\"Yugos\",\"description\":\"Pay-per-call model inference over OpenAI- and Anthropic-compatible APIs. Gamm",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "terms",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Yugos",
+  "m_desc": "Pay-per-call model inference over OpenAI- and Anthropic-compatible APIs. Gamma requests use the automatic model `yugos`, which picks a model for each request.",
+  "publishers": [
+   {
+    "netuid": 34,
+    "hotkey": "5HjBSeeoz52CLfvDWDkzupqrYLHz1oToDPHjdmJjc4TF68LQ"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.yugos.ai",
+    "spec": "https://api.yugos.ai/v1/gamma/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.yugos.ai/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.yugos.ai/v1/gamma/pricing",
+  "docs_field": "https://www.yugos.ai/docs/gamma",
+  "balance_field": "https://api.yugos.ai/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.yugos.ai/v1/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 36,
+  "subnet_name": "Weir",
+  "hotkey": "5Ec48Jz5mS5kY7198cJFSDHDNPEAvDHnsCNaiB9bXq1Ux2iX",
+  "url": "https://weircompute.com/gamma/weir.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:02Z",
+  "status": 200,
+  "final_url": "https://weircompute.com/gamma/weir.json",
+  "content_type": "text/html; charset=utf-8",
+  "bytes": 19036,
+  "redirects": [],
+  "elapsed_ms": 723,
+  "raw_head": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><link rel=\"preconnect\" href=\"/\" crossorigin=\"\"/><meta name=\"",
+  "json": false
+ },
+ {
+  "netuid": 51,
+  "subnet_name": "lium.io",
+  "hotkey": "5FTVrwEpjvpNeKwczFtYjs62GHKKLHLCdqCThtj2unZouKg1",
+  "url": "https://lium.io/api/gamma/service.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:02Z",
+  "status": 200,
+  "final_url": "https://lium.io/api/gamma/service.json",
+  "content_type": "application/json",
+  "bytes": 636,
+  "redirects": [],
+  "elapsed_ms": 782,
+  "raw_head": "{\"version\":1,\"name\":\"Lium\",\"description\":\"GPU pods by the second. Gamma spent at Lium's service hotkey becomes the hotke",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "keys",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Lium",
+  "m_desc": "GPU pods by the second. Gamma spent at Lium's service hotkey becomes the hotkey's USD balance.",
+  "publishers": [
+   {
+    "netuid": 51,
+    "hotkey": "5FTVrwEpjvpNeKwczFtYjs62GHKKLHLCdqCThtj2unZouKg1"
+   }
+  ],
+  "services": [
+   {
+    "type": "http",
+    "endpoint": "https://lium.io/api",
+    "spec": "https://lium.io/api/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://lium.io/api/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://lium.io/pricing.json",
+  "docs_field": "https://docs.lium.io/llms.txt",
+  "balance_field": "https://lium.io/api/gamma/balance",
+  "openapi_urls": [
+   "https://lium.io/api/openapi.json"
+  ]
+ },
+ {
+  "netuid": 53,
+  "subnet_name": "engy",
+  "hotkey": "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ",
+  "url": "https://engy.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:02Z",
+  "status": 200,
+  "final_url": "https://engy.ai/services.json",
+  "content_type": "application/json",
+  "bytes": 596,
+  "redirects": [],
+  "elapsed_ms": 2137,
+  "raw_head": "{\"version\":1,\"name\":\"engy\",\"description\":\"OpenAI-compatible LLM API. Pay with gamma: spend it at engy's service hotkey a",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "engy",
+  "m_desc": "OpenAI-compatible LLM API. Pay with gamma: spend it at engy's service hotkey and that hotkey's balance is credited at $1 per gamma plus 5%; then call the API wi",
+  "publishers": [
+   {
+    "netuid": 53,
+    "hotkey": "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ"
+   }
+  ],
+  "services": [
+   {
+    "type": "http",
+    "endpoint": "https://api.engy.ai",
+    "spec": "https://api.engy.ai/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.engy.ai/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.engy.ai/v1/models",
+  "docs_field": "https://engy.ai/docs",
+  "balance_field": "https://api.engy.ai/gamma/balance",
+  "openapi_urls": [
+   "https://api.engy.ai/openapi.json"
+  ]
+ },
+ {
+  "netuid": 58,
+  "subnet_name": "Attune",
+  "hotkey": "5DsnuvVczKJvrFphbzNnuRhiGhH48co7im1EzzvnWibWBp9S",
+  "url": "https://api.robotensor.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:02Z",
+  "status": 200,
+  "final_url": "https://api.robotensor.ai/services.json",
+  "content_type": "application/json",
+  "bytes": 473,
+  "redirects": [],
+  "elapsed_ms": 2081,
+  "raw_head": "{\"version\":1,\"name\":\"Attune\",\"description\":\"Robot data (simulation and egocentric, pre-train and post-train). Robot poli",
+  "json": true,
+  "top_keys": [
+   "contact",
+   "description",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Attune",
+  "m_desc": "Robot data (simulation and egocentric, pre-train and post-train). Robot policies. Playground runs.",
+  "publishers": [
+   {
+    "netuid": 58,
+    "hotkey": "5DsnuvVczKJvrFphbzNnuRhiGhH48co7im1EzzvnWibWBp9S"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.robotensor.ai/v1",
+    "spec": "https://api.robotensor.ai/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "balance": "https://api.robotensor.ai/v1/gamma/wallet"
+   }
+  ],
+  "gamma": true,
+  "btauth": false,
+  "pricing_field": null,
+  "docs_field": null,
+  "balance_field": "https://api.robotensor.ai/v1/gamma/wallet",
+  "openapi_urls": [
+   "https://api.robotensor.ai/openapi.json"
+  ]
+ },
+ {
+  "netuid": 64,
+  "subnet_name": "Chutes",
+  "hotkey": "5CS3g6nVJM6ouns8n9buN9CzFf2C1YDHVcVGRcxoirKs2xbV",
+  "url": "https://api.chutes.ai/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://api.chutes.ai/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 962,
+  "redirects": [],
+  "elapsed_ms": 525,
+  "raw_head": "{\"version\":1,\"name\":\"Chutes\",\"description\":\"Serverless AI inference on Bittensor subnet 64, with an OpenAI-compatible AP",
+  "json": true,
+  "top_keys": [
+   "description",
+   "keys",
+   "name",
+   "payments",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Chutes",
+  "m_desc": "Serverless AI inference on Bittensor subnet 64, with an OpenAI-compatible API.",
+  "publishers": [
+   {
+    "netuid": 64,
+    "hotkey": "5CS3g6nVJM6ouns8n9buN9CzFf2C1YDHVcVGRcxoirKs2xbV"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "name": "Chutes inference",
+    "description": "OpenAI-compatible chat and text completions.",
+    "endpoint": "https://api.chutes.ai/gamma/openapi.json",
+    "models": "https://api.chutes.ai/gamma/models",
+    "pricing": "https://api.chutes.ai/gamma/models"
+   },
+   {
+    "type": "openapi",
+    "name": "Chutes platform API",
+    "description": "Deploy and manage chutes on network GPUs.",
+    "endpoint": "https://api.chutes.ai/openapi.json",
+    "pricing": "https://api.chutes.ai/pricing"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.chutes.ai/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": null,
+  "docs_field": null,
+  "balance_field": "https://api.chutes.ai/gamma/balance",
+  "openapi_urls": [
+   "https://api.chutes.ai/gamma/openapi.json",
+   "https://api.chutes.ai/openapi.json"
+  ]
+ },
+ {
+  "netuid": 67,
+  "subnet_name": "Harnyx",
+  "hotkey": "5Cm4fATsr3S1AUX9WTkwaV1qiYtzPVdRpLWSEDmvvEkoT7Rt",
+  "url": "https://harnyx.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://harnyx.ai/services.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 1106,
+  "redirects": [],
+  "elapsed_ms": 1110,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"Harnyx Research\",\n  \"description\": \"Deep web research with claim-level citations from Bitte",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "icon",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Harnyx Research",
+  "m_desc": "Deep web research with claim-level citations from Bittensor Subnet 67.",
+  "publishers": [
+   {
+    "netuid": 67,
+    "hotkey": "5Cm4fATsr3S1AUX9WTkwaV1qiYtzPVdRpLWSEDmvvEkoT7Rt"
+   }
+  ],
+  "services": [
+   {
+    "type": "http",
+    "endpoint": "https://api.harnyx.ai",
+    "spec": "https://harnyx.ai/api/gamma.openapi.json",
+    "kind": "tool",
+    "job": "search",
+    "price": {
+     "unit": "call",
+     "usdMicros": 100000
+    },
+    "operations": [
+     "create_research_task"
+    ],
+    "wait": {
+     "result": "/v1/research/tasks/{id}",
+     "everySeconds": 10,
+     "maxSeconds": 900,
+     "done": [
+      "completed"
+     ],
+     "failed": [
+      "failed"
+     ]
+    }
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.harnyx.ai/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://harnyx.ai/pricing.json",
+  "docs_field": "https://harnyx.ai/docs",
+  "balance_field": "https://api.harnyx.ai/v1/gamma/balance",
+  "openapi_urls": [
+   "https://harnyx.ai/api/gamma.openapi.json"
+  ]
+ },
+ {
+  "netuid": 75,
+  "subnet_name": "Hippius",
+  "hotkey": "5G1Qj93Fy22grpiGKq6BEvqqmS2HVRs3jaEdMhq9absQzs6g",
+  "url": "https://api.hippius.com/api/billing/gamma/service.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://api.hippius.com/api/billing/gamma/service.json",
+  "content_type": "application/json",
+  "bytes": 1084,
+  "redirects": [],
+  "elapsed_ms": 915,
+  "raw_head": "{\"version\":1,\"name\":\"Hippius\",\"description\":\"Hippius is a decentralized cloud (compute, confidential sandboxes, storage,",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "keys",
+   "name",
+   "openapi",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Hippius",
+  "m_desc": "Hippius is a decentralized cloud (compute, confidential sandboxes, storage, S3). Gamma a hotkey spends at our service hotkey is credited, one US dollar per gamm",
+  "publishers": [
+   {
+    "netuid": 75,
+    "hotkey": "5G1Qj93Fy22grpiGKq6BEvqqmS2HVRs3jaEdMhq9absQzs6g"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.hippius.com/openapi.json"
+   },
+   {
+    "type": "http",
+    "endpoint": "https://api.hippius.com",
+    "openapi": "https://api.hippius.com/openapi.json",
+    "docs": "https://docs.hippius.com/llms.txt"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.hippius.com/api/billing/gamma/balance",
+    "balance_auth": "btauth/1 signed by the hotkey for its total spendable balance; unsigned shows its gamma only"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.hippius.com/api/billing/gamma/pricing",
+  "docs_field": "https://docs.hippius.com/llms.txt",
+  "balance_field": "https://api.hippius.com/api/billing/gamma/balance",
+  "openapi_urls": [
+   "https://api.hippius.com/openapi.json",
+   "https://api.hippius.com/openapi.json"
+  ]
+ },
+ {
+  "netuid": 76,
+  "subnet_name": "Ormas",
+  "hotkey": "5CqaQ34dznCVTdrpcxoiTKcSTbZ87x3oSjJh5G1rTERmcCWK",
+  "url": "https://api.ormas.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://api.ormas.ai/services.json",
+  "content_type": "application/json",
+  "bytes": 674,
+  "redirects": [],
+  "elapsed_ms": 1345,
+  "raw_head": "{\"contact\":\"ops@ormas.ai\",\"description\":\"Coding tasks priced per accepted outcome, on Bittensor subnet 76. Miners bid on",
+  "json": true,
+  "top_keys": [
+   "contact",
+   "description",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Ormas",
+  "m_desc": "Coding tasks priced per accepted outcome, on Bittensor subnet 76. Miners bid on whole tasks and are paid only when the delivery is accepted. Gamma terms: https:",
+  "publishers": [
+   {
+    "hotkey": "5CqaQ34dznCVTdrpcxoiTKcSTbZ87x3oSjJh5G1rTERmcCWK",
+    "netuid": 76
+   }
+  ],
+  "services": [
+   {
+    "endpoint": "https://api.ormas.ai",
+    "spec": "https://api.ormas.ai/v1/public/openapi.json",
+    "type": "openapi"
+   },
+   {
+    "endpoint": "https://ormas.ai/docs",
+    "type": "docs"
+   }
+  ],
+  "payments": [
+   {
+    "balance": "https://api.ormas.ai/v1/gamma/balance",
+    "signature": "btauth/1",
+    "type": "gamma"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.ormas.ai/v1/public/pricing.json",
+  "docs_field": null,
+  "balance_field": "https://api.ormas.ai/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.ormas.ai/v1/public/openapi.json"
+  ]
+ },
+ {
+  "netuid": 80,
+  "subnet_name": "OpenRoboto",
+  "hotkey": "5HTwtytUfeUhK4p8NRCGppjUZrhJ5ckoRHeVWEQafg2N1Zo6",
+  "url": "https://www.openroboto.ai/",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://www.openroboto.ai/",
+  "content_type": "text/html; charset=utf-8",
+  "bytes": 1589,
+  "redirects": [],
+  "elapsed_ms": 454,
+  "raw_head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-w",
+  "json": false
+ },
+ {
+  "netuid": 81,
+  "subnet_name": "Reliquary",
+  "hotkey": "5H47sFL6bGi3xPLzKpHxFqjBnmRZkQh4gk5jzkCeNXn4wdDa",
+  "url": "https://api.reliqua.ai/api/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://api.reliqua.ai/api/gamma/services.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 747,
+  "redirects": [],
+  "elapsed_ms": 1538,
+  "raw_head": "{\"version\":1,\"name\":\"Reliquary\",\"description\":\"Verified checkpoint evaluations on qualified sets through the native API.",
+  "json": true,
+  "top_keys": [
+   "accepting_requests",
+   "catalog",
+   "description",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Reliquary",
+  "m_desc": "Verified checkpoint evaluations on qualified sets through the native API. Pay with SN81 gamma and sign requests with the paying hotkey (btauth/1).",
+  "publishers": [
+   {
+    "netuid": 81,
+    "hotkey": "5H47sFL6bGi3xPLzKpHxFqjBnmRZkQh4gk5jzkCeNXn4wdDa"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.reliqua.ai/api/v1/evaluations",
+    "spec": "https://api.reliqua.ai/api/gamma/evaluations.openapi.json",
+    "catalog": "https://api.reliqua.ai/api/v1/evaluations/catalog"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.reliqua.ai/api/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.reliqua.ai/api/gamma/pricing",
+  "docs_field": null,
+  "balance_field": "https://api.reliqua.ai/api/gamma/balance",
+  "openapi_urls": [
+   "https://api.reliqua.ai/api/gamma/evaluations.openapi.json"
+  ]
+ },
+ {
+  "netuid": 85,
+  "subnet_name": "Vidaio",
+  "hotkey": "5FR392L6eKrTGwUjQurpxw89YUe7LzKANktDwRKLYYSgwxhb",
+  "url": "https://api.vidaio.io/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://api.vidaio.io/services.json",
+  "content_type": "application/json",
+  "bytes": 842,
+  "redirects": [],
+  "elapsed_ms": 548,
+  "raw_head": "{\"description\":\"Video compression, upscaling, transcription and translation by API. Jobs are priced per minute of source",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "VIDAIO",
+  "m_desc": "Video compression, upscaling, transcription and translation by API. Jobs are priced per minute of source video and run asynchronously: start one, poll its statu",
+  "publishers": [
+   {
+    "hotkey": "5FR392L6eKrTGwUjQurpxw89YUe7LzKANktDwRKLYYSgwxhb",
+    "netuid": 85
+   }
+  ],
+  "services": [
+   {
+    "endpoint": "https://api.vidaio.io/gamma/openapi.json",
+    "type": "openapi"
+   }
+  ],
+  "payments": [
+   {
+    "balance": "https://api.vidaio.io/gamma/balance",
+    "signature": "btauth/1",
+    "type": "gamma"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.vidaio.io/pricing",
+  "docs_field": "https://platform.vidaio.io/articles/build-with-the-api",
+  "balance_field": "https://api.vidaio.io/gamma/balance",
+  "openapi_urls": [
+   "https://api.vidaio.io/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 90,
+  "subnet_name": "KubeTEE",
+  "hotkey": "5EKtGWqskt8qBqdAZ78pSWRCYRuYmDc5XbwJPDqH1EpiSTEE",
+  "url": "https://llm.kubetee.ai/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:03Z",
+  "status": 200,
+  "final_url": "https://llm.kubetee.ai/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 787,
+  "redirects": [],
+  "elapsed_ms": 509,
+  "raw_head": "{\"version\":1,\"name\":\"KubeTEE\",\"description\":\"Confidential AI inference in trusted execution environments: OpenAI- and An",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "keys",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "KubeTEE",
+  "m_desc": "Confidential AI inference in trusted execution environments: OpenAI- and Anthropic-compatible APIs for chat and embeddings, decision models, image and video gen",
+  "publishers": [
+   {
+    "netuid": 90,
+    "hotkey": "5EKtGWqskt8qBqdAZ78pSWRCYRuYmDc5XbwJPDqH1EpiSTEE"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://llm.kubetee.ai/gamma/openapi.json"
+   },
+   {
+    "type": "mcp",
+    "endpoint": "https://llm.kubetee.ai/mcp/"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://llm.kubetee.ai/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://llm.kubetee.ai/gamma/pricing.json",
+  "docs_field": "https://kubetee.ai",
+  "balance_field": "https://llm.kubetee.ai/gamma/balance",
+  "openapi_urls": [
+   "https://llm.kubetee.ai/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 91,
+  "subnet_name": "cascade",
+  "hotkey": "5FcCsoB2R5M55RdrNrvPQv7xmLJRFzs7R7C73UUSxgUCyfsw",
+  "url": "https://api.cascade.industries/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://api.cascade.industries/services.json",
+  "content_type": "application/json",
+  "bytes": 1336,
+  "redirects": [],
+  "elapsed_ms": 1100,
+  "raw_head": "{\"version\":1,\"name\":\"Ephemeris\",\"description\":\"Probabilistic time-series forecasting API: send numeric history, get quan",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "icon",
+   "models",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Ephemeris",
+  "m_desc": "Probabilistic time-series forecasting API: send numeric history, get quantile forecasts from a panel of zero-shot foundation models plus Cascade Market v1.0 (ca",
+  "publishers": [
+   {
+    "netuid": 91,
+    "hotkey": "5FcCsoB2R5M55RdrNrvPQv7xmLJRFzs7R7C73UUSxgUCyfsw"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "kind": "tool",
+    "job": "forecasts",
+    "endpoint": "https://api.cascade.industries/openapi-m1.json",
+    "description": "Every paid route (POST /api/v1/forecast) and the account routes, with the btauth/1 security scheme."
+   },
+   {
+    "type": "mcp",
+    "kind": "tool",
+    "job": "forecasts",
+    "endpoint": "https://api.cascade.industries/api/mcp",
+    "description": "The same forecasts as MCP tools (streamable HTTP, JSON-RPC). Sign each POST with btauth/1 like the REST routes; no API key needed."
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.cascade.industries/api/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.cascade.industries/api/v1/pricing",
+  "docs_field": "https://ephemeris.cascade.industries/docs",
+  "balance_field": "https://api.cascade.industries/api/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.cascade.industries/openapi-m1.json"
+  ]
+ },
+ {
+  "netuid": 94,
+  "subnet_name": "Cathedral",
+  "hotkey": "5FQsFkui1UvS7S7Sf3JAqN9FPCR7RmufSEZTGuVPPN5EDmsN",
+  "url": "https://cathedral.computer/v1/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://cathedral.computer/v1/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 1114,
+  "redirects": [],
+  "elapsed_ms": 1026,
+  "raw_head": "{\"version\":1,\"name\":\"Cathedral\",\"description\":\"Confidential sandboxes (AMD SEV-SNP) on Bittensor SN94, billed per second",
+  "json": true,
+  "top_keys": [
+   "catalog",
+   "description",
+   "docs",
+   "keys",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Cathedral",
+  "m_desc": "Confidential sandboxes (AMD SEV-SNP) on Bittensor SN94, billed per second in US dollars. Gamma spent at a Cathedral service hotkey becomes that hotkey's balance",
+  "publishers": [
+   {
+    "netuid": 94,
+    "hotkey": "5FQsFkui1UvS7S7Sf3JAqN9FPCR7RmufSEZTGuVPPN5EDmsN"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.polaris.computer/v1/gamma/openapi.json",
+    "api_base": "https://api.polaris.computer",
+    "signature": "btauth/1",
+    "pricing": "https://api.polaris.computer/v1/gamma/pricing",
+    "catalog": "https://api.polaris.computer/v1/gamma/pricing"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://cathedral.computer/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.polaris.computer/v1/gamma/pricing",
+  "docs_field": "https://cathedral.computer/docs/",
+  "balance_field": "https://cathedral.computer/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.polaris.computer/v1/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 103,
+  "subnet_name": "Terza Inference",
+  "hotkey": "5FCSL8R69CXweUjewpoGUpDnYFcFg3Q1J4tQbNHj23SbLgUc",
+  "url": "https://terza.si",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://terza.si",
+  "content_type": "text/html",
+  "bytes": 197193,
+  "redirects": [],
+  "elapsed_ms": 916,
+  "raw_head": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-s",
+  "json": false
+ },
+ {
+  "netuid": 105,
+  "subnet_name": "Beam",
+  "hotkey": "5HBSExJPHsaHV3TuohhRi4oajphhVXFyanhWN96Ed3DHHTY4",
+  "url": "https://api.b1m.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://api.b1m.ai/services.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 553,
+  "redirects": [],
+  "elapsed_ms": 1140,
+  "raw_head": "{\"version\":1,\"name\":\"Beam\",\"description\":\"Decentralized data transfer on Bittensor subnet 105: transfers between object ",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Beam",
+  "m_desc": "Decentralized data transfer on Bittensor subnet 105: transfers between object stores, Rooms and the telemetry API, paid per use in US dollars.",
+  "publishers": [
+   {
+    "netuid": 105,
+    "hotkey": "5HBSExJPHsaHV3TuohhRi4oajphhVXFyanhWN96Ed3DHHTY4"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://api.b1m.ai/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://api.b1m.ai/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://api.b1m.ai/v1/pricing",
+  "docs_field": "https://docs.b1m.ai/docs/billing#pay-with-gamma",
+  "balance_field": "https://api.b1m.ai/v1/gamma/balance",
+  "openapi_urls": [
+   "https://api.b1m.ai/openapi.json"
+  ]
+ },
+ {
+  "netuid": 110,
+  "subnet_name": "Green Compute",
+  "hotkey": "5CCf21ieTFDMkVMs9BHe2Tb6ysVDGVHqbgKjU21CURLPq32d",
+  "url": "https://api.green-compute.com/gamma/services.json",
+  "owner_flag": false,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": null,
+  "error": "URLError: <urlopen error [Errno 101] Network is unreachable>",
+  "elapsed_ms": 608
+ },
+ {
+  "netuid": 116,
+  "subnet_name": "Carbon",
+  "hotkey": "5DDLUnX2yicKLC1T5PN7bkwgU51buJt93XQFV1giqhDsGUTk",
+  "url": "https://dashboard.carbonphysics.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://dashboard.carbonphysics.ai/services.json",
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 876,
+  "redirects": [],
+  "elapsed_ms": 626,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"Carbon Subnet 116 \u2014 Blind JAX Physics Evaluation\",\n  \"description\": \"Blind 3D PDE referen",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Carbon Subnet 116 \u2014 Blind JAX Physics Evaluation",
+  "m_desc": "Blind 3D PDE reference-solver evaluation across 12 live Bittensor SN116 engineering challenges. Dual-rail miner submission fees: 2.25 gamma ($2.25 USD) via spen",
+  "publishers": [
+   {
+    "netuid": 116,
+    "hotkey": "5DDLUnX2yicKLC1T5PN7bkwgU51buJt93XQFV1giqhDsGUTk"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://dashboard.carbonphysics.ai/services/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://dashboard.carbonphysics.ai/api/gamma-balance.json"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://dashboard.carbonphysics.ai/services/pricing.json",
+  "docs_field": "https://github.com/carbonphysicsai/Carbon/blob/main/kits/README.md",
+  "balance_field": "https://dashboard.carbonphysics.ai/api/gamma-balance.json",
+  "openapi_urls": [
+   "https://dashboard.carbonphysics.ai/services/openapi.json"
+  ]
+ },
+ {
+  "netuid": 117,
+  "subnet_name": "everyframe.studio",
+  "hotkey": "5G9K4zDrdcAE8F1MaaZNxLGXuhMApR5ENZGTs2wAEhiptHEf",
+  "url": "https://app.everyframe.studio/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:04Z",
+  "status": 200,
+  "final_url": "https://app.everyframe.studio/services.json",
+  "content_type": "application/json",
+  "bytes": 1179,
+  "redirects": [],
+  "elapsed_ms": 842,
+  "raw_head": "{\n  \"version\": 1,\n  \"name\": \"EveryFrame\",\n  \"description\": \"AI video, image and speech generation for agents. Spend SN11",
+  "json": true,
+  "top_keys": [
+   "description",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "EveryFrame",
+  "m_desc": "AI video, image and speech generation for agents. Spend SN117 Gamma at the publisher hotkey, then sign every API request with your hotkey (btauth/1). No sign-up",
+  "publishers": [
+   {
+    "netuid": 117,
+    "hotkey": "5G9K4zDrdcAE8F1MaaZNxLGXuhMApR5ENZGTs2wAEhiptHEf"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://app.everyframe.studio/api/v1/openapi.json",
+    "base": "https://app.everyframe.studio/api/v1",
+    "pricing": [
+     "https://app.everyframe.studio/api/v1/render/models",
+     "https://app.everyframe.studio/api/v1/speech/models"
+    ],
+    "catalog": [
+     "https://app.everyframe.studio/api/v1/render/models",
+     "https://app.everyframe.studio/api/v1/speech/models"
+    ]
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "max_spend": "1000",
+    "signature": "btauth/1",
+    "balance": "https://app.everyframe.studio/api/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": [
+   "https://app.everyframe.studio/api/v1/render/models",
+   "https://app.everyframe.studio/api/v1/speech/models"
+  ],
+  "docs_field": null,
+  "balance_field": "https://app.everyframe.studio/api/v1/gamma/balance",
+  "openapi_urls": [
+   "https://app.everyframe.studio/api/v1/openapi.json"
+  ]
+ },
+ {
+  "netuid": 118,
+  "subnet_name": "HeyDitto",
+  "hotkey": "5HEouuDaDASnWdqDwYtwQATS5z916W9DyDAtK6WyB2jPRReb",
+  "url": "https://api.heyditto.ai/api/v5/chain-gamma/public/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:05Z",
+  "status": 200,
+  "final_url": "https://api.heyditto.ai/api/v5/chain-gamma/public/services.json",
+  "content_type": "application/json",
+  "bytes": 843,
+  "redirects": [],
+  "elapsed_ms": 980,
+  "raw_head": "{\"description\":\"Ditto Router: OpenAI- and Anthropic-compatible LLM inference with memory. Spend gamma at a publisher hot",
+  "json": true,
+  "top_keys": [
+   "description",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Ditto",
+  "m_desc": "Ditto Router: OpenAI- and Anthropic-compatible LLM inference with memory. Spend gamma at a publisher hotkey with spend_gamma; your hotkey becomes a Ditto accoun",
+  "publishers": [
+   {
+    "hotkey": "5HEouuDaDASnWdqDwYtwQATS5z916W9DyDAtK6WyB2jPRReb",
+    "netuid": 118
+   }
+  ],
+  "services": [
+   {
+    "endpoint": "https://router.heyditto.ai/v1/gamma/openapi.json",
+    "type": "openapi"
+   }
+  ],
+  "payments": [
+   {
+    "balance": "https://api.heyditto.ai/api/v5/chain-gamma/public/balance",
+    "signature": "btauth/1",
+    "type": "gamma"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://router.heyditto.ai/v1/gamma/pricing.json",
+  "docs_field": null,
+  "balance_field": "https://api.heyditto.ai/api/v5/chain-gamma/public/balance",
+  "openapi_urls": [
+   "https://router.heyditto.ai/v1/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 127,
+  "subnet_name": "Zils",
+  "hotkey": "5EKrpcqVNWfVfmKiq8v3LRrgb3E3ENBwYzmAziDhMK58gtb5",
+  "url": "https://training.zils.ai/decision/v1/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:05Z",
+  "status": 200,
+  "final_url": "https://training.zils.ai/decision/v1/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 979,
+  "redirects": [],
+  "elapsed_ms": 734,
+  "raw_head": "{\"name\": \"Zils\", \"description\": \"Typed decision models: ask yes/no, choice and score questions about any JSON state and ",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "models",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services"
+  ],
+  "m_version": null,
+  "m_name": "Zils",
+  "m_desc": "Typed decision models: ask yes/no, choice and score questions about any JSON state and get calibrated probabilities. Train a custom model on your own labeled ex",
+  "publishers": [
+   {
+    "netuid": 127,
+    "hotkey": "5EKrpcqVNWfVfmKiq8v3LRrgb3E3ENBwYzmAziDhMK58gtb5"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "name": "Decision API",
+    "endpoint": "https://training.zils.ai/decision/v1/openapi.json"
+   },
+   {
+    "type": "openapi",
+    "name": "Training API",
+    "endpoint": "https://training.zils.ai/decision/v1/gamma/training-openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "netuid": 127,
+    "service_hotkey": "5EKrpcqVNWfVfmKiq8v3LRrgb3E3ENBwYzmAziDhMK58gtb5",
+    "signature": "btauth/1",
+    "crypto": "sr25519",
+    "balance": "https://training.zils.ai/decision/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://training.zils.ai/decision/v1/gamma/pricing",
+  "docs_field": "https://docs.zils.ai",
+  "balance_field": "https://training.zils.ai/decision/v1/gamma/balance",
+  "openapi_urls": [
+   "https://training.zils.ai/decision/v1/openapi.json",
+   "https://training.zils.ai/decision/v1/gamma/training-openapi.json"
+  ]
+ },
+ {
+  "netuid": 130,
+  "subnet_name": "Atlas",
+  "hotkey": "5GvNpzMt4J2MLbNveocrwvj3KLM6zNf6R2DxAVwXhMkjqjE1",
+  "url": "https://atlasbox.cloud/api/v1/gamma/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:05Z",
+  "status": 200,
+  "final_url": "https://atlasbox.cloud/api/v1/gamma/services.json",
+  "content_type": "application/json",
+  "bytes": 592,
+  "redirects": [],
+  "elapsed_ms": 651,
+  "raw_head": "{\"version\":1,\"name\":\"Atlasbox\",\"description\":\"Linux servers with dedicated vCPUs and NVMe disk on physical machines: Ubu",
+  "json": true,
+  "top_keys": [
+   "description",
+   "docs",
+   "name",
+   "payments",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Atlasbox",
+  "m_desc": "Linux servers with dedicated vCPUs and NVMe disk on physical machines: Ubuntu 24.04 LTS, root over SSH. Order a server with one signed call and pay with gamma.",
+  "publishers": [
+   {
+    "netuid": 130,
+    "hotkey": "5GvNpzMt4J2MLbNveocrwvj3KLM6zNf6R2DxAVwXhMkjqjE1"
+   }
+  ],
+  "services": [
+   {
+    "type": "openapi",
+    "endpoint": "https://atlasbox.cloud/api/v1/gamma/openapi.json"
+   }
+  ],
+  "payments": [
+   {
+    "type": "gamma",
+    "signature": "btauth/1",
+    "balance": "https://atlasbox.cloud/api/v1/gamma/balance"
+   }
+  ],
+  "gamma": true,
+  "btauth": true,
+  "pricing_field": "https://atlasbox.cloud/api/v1/gamma/plans",
+  "docs_field": "https://atlasbox.cloud/plans",
+  "balance_field": "https://atlasbox.cloud/api/v1/gamma/balance",
+  "openapi_urls": [
+   "https://atlasbox.cloud/api/v1/gamma/openapi.json"
+  ]
+ },
+ {
+  "netuid": 134,
+  "subnet_name": "Chain Insights",
+  "hotkey": "5GzwfES3peBuoZ9tdSj21vaemYBgCFwzVdKhKpih7itZGhB6",
+  "url": "https://mcp.chain-insights.ai/services.json",
+  "owner_flag": true,
+  "checked_at": "2026-12-21T23:31:05Z",
+  "status": 200,
+  "final_url": "https://mcp.chain-insights.ai/services.json",
+  "content_type": "application/json",
+  "bytes": 684,
+  "redirects": [],
+  "elapsed_ms": 1364,
+  "raw_head": "{\"accepting_payments\":true,\"description\":\"Private pilot. Only the approved paying hotkey can use query credit. Spending ",
+  "json": true,
+  "top_keys": [
+   "accepting_payments",
+   "description",
+   "name",
+   "network_genesis",
+   "payments",
+   "pilot",
+   "pricing",
+   "publishers",
+   "services",
+   "version"
+  ],
+  "m_version": 1,
+  "m_name": "Chain Insights Graph",
+  "m_desc": "Private pilot. Only the approved paying hotkey can use query credit. Spending Gamma is final. You can use this credit for Chain Insights queries only. You can\u2019t",
+  "publishers": [
+   {
+    "hotkey": "5GzwfES3peBuoZ9tdSj21vaemYBgCFwzVdKhKpih7itZGhB6",
+    "netuid": 134
+   }
+  ],
+  "services": [
+   {
+    "endpoint": "https://mcp.chain-insights.ai/mcp",
+    "type": "mcp"
+   }
+  ],
+  "payments": [
+   {
+    "balance": "https://mcp.chain-insights.ai/gamma/balance",
+    "type": "gamma"
+   },
+   {
+    "type": "x402"
+   }
+  ],
+  "gamma": true,
+  "btauth": false,
+  "pricing_field": "https://mcp.chain-insights.ai/pricing.json",
+  "docs_field": null,
+  "balance_field": "https://mcp.chain-insights.ai/gamma/balance",
+  "openapi_urls": []
+ }
+]

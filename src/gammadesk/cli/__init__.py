@@ -1,0 +1,1 @@
+"""GammaDesk command line interface."""

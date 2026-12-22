@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>GammaDesk — Bittensor paid services console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">GammaDesk</span>
+      <span class="brand-tag">one hotkey for every paid Bittensor service</span>
+    </div>
+    <div id="snapshot-meta" class="meta"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="services" class="tab active">Services</button>
+    <button data-tab="detail" class="tab">Service detail</button>
+    <button data-tab="ledger" class="tab">Ledger</button>
+    <button data-tab="gamma" class="tab">Gamma overview</button>
+    <button data-tab="start" class="tab">Quickstart</button>
+  </nav>
+
+  <main>
+    <section id="tab-services" class="panel active">
+      <div class="panel-head">
+        <h1>Services Explorer</h1>
+        <div class="filters">
+          <input id="svc-search" type="search" placeholder="filter by name or netuid…">
+          <select id="svc-verify"><option value="">all verification</option></select>
+        </div>
+      </div>
+      <p class="hint">Catalog from the cached on-chain <code>services</code> registry and fetched manifests. Cached data is not live — see snapshot time above.</p>
+      <div class="table-wrap"><table id="services-table"></table></div>
+      <div id="services-summary" class="summary"></div>
+    </section>
+
+    <section id="tab-detail" class="panel">
+      <div class="empty" id="detail-empty">Select a service from the Services tab.</div>
+      <div id="detail-content" hidden></div>
+    </section>
+
+    <section id="tab-ledger" class="panel">
+      <div class="panel-head"><h1>Usage Ledger</h1><span id="ledger-count" class="pill"></span></div>
+      <p class="hint">Local request receipts and service-reported costs exported from <code>gammadesk ledger --export json</code>/<code>console export</code>. These are <strong>not</strong> per-request on-chain records.</p>
+      <div id="ledger-empty" class="empty" hidden>No receipts yet. Run <code>gammadesk balance desearch</code> then <code>gammadesk console export</code>.</div>
+      <div class="table-wrap"><table id="ledger-table"></table></div>
+    </section>
+
+    <section id="tab-gamma" class="panel">
+      <h1>Gamma overview <span class="badge muted">read-only · no wallet in browser</span></h1>
+      <p class="hint">The console never holds keys and cannot sign or pay. This view shows exported state only.</p>
+      <div class="grid2">
+        <div class="card" id="gamma-oracle"></div>
+        <div class="card" id="gamma-snapshots"></div>
+      </div>
+    </section>
+
+    <section id="tab-start" class="panel">
+      <h1>Developer Quickstart</h1>
+      <pre class="code" id="quickstart-code"></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div id="disclaimers"></div>
+    <div id="generated"></div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="app_part2.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Carbon Subnet 116 — Blind JAX Physics Evaluation",
+  "description": "Blind 3D PDE reference-solver evaluation across 12 live Bittensor SN116 engineering challenges. Dual-rail miner submission fees: 2.25 gamma ($2.25 USD) via spend-gamma or 0.0125 TAO via stake-burn.",
+  "publishers": [
+    {
+      "netuid": 116,
+      "hotkey": "5DDLUnX2yicKLC1T5PN7bkwgU51buJt93XQFV1giqhDsGUTk"
+    }
+  ],
+  "services": [
+    {
+      "type": "openapi",
+      "endpoint": "https://dashboard.carbonphysics.ai/services/openapi.json"
+    }
+  ],
+  "payments": [
+    {
+      "type": "gamma",
+      "signature": "btauth/1",
+      "balance": "https://dashboard.carbonphysics.ai/api/gamma-balance.json"
+    }
+  ],
+  "pricing": "https://dashboard.carbonphysics.ai/services/pricing.json",
+  "docs": "https://github.com/carbonphysicsai/Carbon/blob/main/kits/README.md"
+}

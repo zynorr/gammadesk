@@ -1,0 +1,23 @@
+== whoami ==
+
+  Not logged in. Run: npx screencli login
+
+who_rc=0
+== init --help ==
+Usage: screencli init [options]
+
+Set up screencli (sign in or configure API key)
+
+Options:
+  -h, --help  display help for command
+== login --help ==
+Usage: screencli login [options]
+
+Sign in to screencli cloud
+
+Options:
+  -h, --help  display help for command
+== ci test record (fail fast) ==
+{"verdict":"inconclusive","reason":"No SCREENCLI_TOKEN or ANTHROPIC_API_KEY set. CI runs need one of these."}
+CI_RECORD_RC=0
+PROBE_DONE

@@ -1,0 +1,67 @@
+[project]
+name = "gammadesk"
+version = "0.1.0"
+description = "One hotkey for every paid Bittensor service: discover, fund, authenticate, call and audit subnet services."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "GammaDesk" }]
+dependencies = [
+    "bittensor==11.3.16",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "cryptography>=42.0.0",
+]
+
+[project.scripts]
+gammadesk = "gammadesk.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gammadesk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live and not financial_authorization_required'"
+markers = [
+    "unit: fast offline unit tests",
+    "integration: offline integration tests using fixtures",
+    "security: local security / negative-auth tests (no network)",
+    "live: tests that hit live Bittensor chain or live service endpoints (RUN_LIVE=1)",
+    "financial_authorization_required: funded mainnet tests that need explicit wallet-owner authorization",
+]
+
+[tool.coverage.run]
+source = ["gammadesk"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# Pragmatic rule set: correctness (F, E4/E7/E9, B), import hygiene (I), and
+# modernization where it is free. Deliberately NOT selected:
+#   BLE   - boundary handlers in a CLI tool intentionally catch Exception
+#           (converted to error panels / best-effort cache paths); audited manually.
+#   S     - Python security rules are covered by bandit with explicit # nosec notes.
+# Ignored on purpose:
+#   UP045 - Optional[str] in pydantic models is explicit and churn-free.
+select = ["E4", "E7", "E9", "F", "B", "I", "SIM", "UP", "RUF"]
+ignore = [
+    "UP045",  # Optional[...] in pydantic models: explicit style, no functional gain
+    "RUF001", "RUF002", "RUF003",  # unicode dashes/bullets in prose strings are intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]  # asserts in tests are fine
+

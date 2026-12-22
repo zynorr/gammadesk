@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "EveryFrame",
+  "description": "AI video, image and speech generation for agents. Spend SN117 Gamma at the publisher hotkey, then sign every API request with your hotkey (btauth/1). No sign-up or API key. 1 Gamma = 1 USD.",
+  "publishers": [
+    {
+      "netuid": 117,
+      "hotkey": "5G9K4zDrdcAE8F1MaaZNxLGXuhMApR5ENZGTs2wAEhiptHEf"
+    }
+  ],
+  "services": [
+    {
+      "type": "openapi",
+      "endpoint": "https://app.everyframe.studio/api/v1/openapi.json",
+      "base": "https://app.everyframe.studio/api/v1",
+      "pricing": [
+        "https://app.everyframe.studio/api/v1/render/models",
+        "https://app.everyframe.studio/api/v1/speech/models"
+      ],
+      "catalog": [
+        "https://app.everyframe.studio/api/v1/render/models",
+        "https://app.everyframe.studio/api/v1/speech/models"
+      ]
+    }
+  ],
+  "pricing": [
+    "https://app.everyframe.studio/api/v1/render/models",
+    "https://app.everyframe.studio/api/v1/speech/models"
+  ],
+  "payments": [
+    {
+      "type": "gamma",
+      "max_spend": "1000",
+      "signature": "btauth/1",
+      "balance": "https://app.everyframe.studio/api/v1/gamma/balance"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+DISPLAY=:0 WAYLAND=wayland-0
+== help ==
+Usage: screencli [options] [command]
+
+AI-powered screen recording CLI tool
+
+Options:
+  -V, --version                     output the version number
+  -h, --help                        display help for command
+
+Commands:
+  init                              Set up screencli (sign in or configure API
+                                    key)
+  record [options] [url]            Record an AI-driven browser demo
+  export [options] <recording-dir>  Export a recording with platform-specific
+                                    presets
+  login                             Sign in to screencli cloud
+  logout                            Sign out of screencli cloud
+  whoami                            Show current user and plan info
+  recordings                        List your cloud recordings
+  delete <id>                       Delete a cloud recording
+  upload <dir>                      Upload an existing local recording to the
+                                    cloud
+  render [options] <id>             Cloud re-render a recording with different
+                                    background/preset
+  help [command]                    display help for command
+== record help ==
+Usage: screencli record [options] [url]
+
+Record an AI-driven browser demo
+
+Arguments:
+  url                   Starting URL
+
+Options:
+  -p, --prompt <text>   Instructions for the AI agent
+  -o, --output <dir>    Output directory (default: "./recordings")
+  --viewport <WxH>      Viewport size (default: "1920x1080")
+  -m, --model <model>   Claude model to use (default:
+                        "claude-haiku-4-5-20251001")
+  --no-headless         Show browser window
+  --slow-mo <ms>        Extra delay between actions (default: "0")
+  --max-steps <n>       Max agent iterations (default: "50")
+  --login               Open browser for manual login before AI takes over
+  --auth <name>         Use saved auth state (auto-creates on first use via
+                        login flow)
+  --background <name>   Background style (choices: "midnight", "ember",
+                        "forest", "nebula", "slate", "copper", "none")
+  --no-background       Disable background
+  --padding <percent>   Background padding percentage (default: "8")
+  --corner-radius <px>  Video corner radius in pixels (default: "12")
+  --no-shadow           Disable drop shadow on background
+  --recon               Run an unrecorded scouting pass first to orient the main
+                        run (experimental)
+  --local               Skip cloud upload even if logged in
+  --unlisted            Upload but mark as unlisted (not shown on public
+                        profile)
+  --json                Emit a JSON result on stdout (silences progress output)
+  --ci                  Non-interactive mode for CI: fail fast on missing args,
+                        no spinners
+  --speed <factor>      Playback speed multiplier (e.g. 2 = 2x). Stream-copy, no
+                        re-encode
+  --no-render           Skip video compose; upload the raw recording (default in
+                        --ci)
+  -v, --verbose         Verbose logging
+  -h, --help            display help for command
+== verify help ==
+Usage: screencli [options] [command]
+
+AI-powered screen recording CLI tool
+
+Options:
+  -V, --version                     output the version number
+  -h, --help                        display help for command
+
+Commands:
+  init                              Set up screencli (sign in or configure API
+                                    key)
+  record [options] [url]            Record an AI-driven browser demo
+  export [options] <recording-dir>  Export a recording with platform-specific
+                                    presets
+  login                             Sign in to screencli cloud
+  logout                            Sign out of screencli cloud
+  whoami                            Show current user and plan info
+  recordings                        List your cloud recordings
+  delete <id>                       Delete a cloud recording
+  upload <dir>                      Upload an existing local recording to the
+                                    cloud
+  render [options] <id>             Cloud re-render a recording with different
+                                    background/preset
+  help [command]                    display help for command
+== export help ==
+Usage: screencli export [options] <recording-dir>
+
+Export a recording with platform-specific presets
+
+Arguments:
+  recording-dir         Path to recording directory
+
+Options:
+  --preset <name>       Platform preset (choices: "youtube", "twitter",
+                        "instagram", "tiktok", "linkedin", "github-gif",
+                        default: "youtube")
+  --no-zoom             Disable auto-zoom
+  --no-highlight        Disable click highlights
+  --no-cursor           Disable cursor trail
+  --background <name>   Background style (choices: "midnight", "ember",
+                        "forest", "nebula", "slate", "copper", "none")
+  --no-background       Disable background
+  --padding <percent>   Background padding percentage (default: "8")
+  --corner-radius <px>  Video corner radius in pixels (default: "12")
+  --no-shadow           Disable drop shadow on background
+  -o, --output <path>   Output file path
+  -h, --help            display help for command
+SCREENCLI_HELP_DONE
