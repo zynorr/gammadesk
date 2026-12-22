@@ -21,7 +21,7 @@ from gammadesk.cli.common import get_cache, handle_errors, print_json, selected_
 from gammadesk.cli.formatting import console, esc
 from gammadesk.ledger.recorder import LedgerRecorder
 from gammadesk.services.registry import build_adapter
-from gammadesk.utils.errors import EXIT_NETWORK, ServiceError
+from gammadesk.utils.errors import ServiceError
 from gammadesk.utils.validation import parse_positive_decimal
 
 _NOTE = (
@@ -56,9 +56,12 @@ def _result_dict(result) -> dict:
 
 def _emit_result(result, json_out: bool) -> None:
     if json_out:
-        print_json(_result_dict(result))
         if result.error:
-            raise typer.Exit(code=EXIT_NETWORK)
+            raise ServiceError(
+                f"{result.operation} failed: {result.error}",
+                remediation="Check the service manifest and your balance (`gammadesk balances`).",
+            )
+        print_json(_result_dict(result))
         return
     _panel(
         "PAID CALL RESULT",

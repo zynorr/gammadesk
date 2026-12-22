@@ -7,6 +7,11 @@
 - `gammadesk balances [--json]`: batch balance table across every service with a verified adapter.
 - Gated `gammadesk call` commands (`call desearch web`, `call chutes chat`): `--dry-run`
   previews, exact-scope `paid_api_call` authorization, ledger receipts. Not executed live.
+- `--json` error contract: a failed `--json` command prints one error JSON document
+  ({"error": {"type", "message", "remediation", "exit_code"}}) on stdout plus a one-line
+  note on stderr, keeps its exit code, and prints no partial data payload before the error.
+- GitHub Actions CI (`.github/workflows/ci.yml`): locked sync, ruff, bandit, offline pytest and
+  pip-audit, with the README badge and a `.python-version` pin (3.14).
 
 ## 0.1.0
 

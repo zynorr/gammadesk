@@ -1,0 +1,32 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install the locked dependency set
+        run: uv sync --locked --extra dev
+
+      - name: Lint (ruff)
+        run: uv run --locked ruff check src tests
+
+      - name: Security scan (bandit)
+        run: uv run --locked bandit -q -r src
+
+      - name: Tests (offline)
+        run: uv run --locked pytest -q
+
+      - name: Dependency audit (pip-audit)
+        run: uv run pip-audit

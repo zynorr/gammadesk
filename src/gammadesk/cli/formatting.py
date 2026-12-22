@@ -16,6 +16,8 @@ from rich.table import Table
 from rich.text import Text
 
 console = Console(highlight=False)
+#: Human-readable diagnostics that must not pollute machine-readable stdout.
+console_err = Console(stderr=True, highlight=False)
 
 _BADGES = {
     "manifest_ok": ("ok", "green"),

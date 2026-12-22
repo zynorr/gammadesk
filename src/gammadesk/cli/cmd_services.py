@@ -28,6 +28,11 @@ def register(app: typer.Typer) -> None:
         recorder = LedgerRecorder()
         adapter = build_adapter(service, cache, wallet=wallet, recorder=recorder)
         res = adapter.balance()
+        if res.error or not res.http_status or res.http_status >= 400:
+            raise ServiceError(
+                f"{res.service} (SN{res.netuid}) balance request failed: {res.error}",
+                remediation=f"Check the manifest (`gammadesk show {res.netuid}`) and connectivity, then retry.",
+            )
         if json_out:
             print_json(
                 {
@@ -43,14 +48,7 @@ def register(app: typer.Typer) -> None:
                     "error": res.error,
                 }
             )
-            if res.error or not res.http_status or res.http_status >= 400:
-                raise ServiceError(f"{res.service} balance failed: {res.error}")
             return
-        if res.error or not res.http_status or res.http_status >= 400:
-            raise ServiceError(
-                f"{adapter.ref.display_name} (SN{adapter.netuid}) balance request failed: {res.error}",
-                remediation=f"Check the manifest (`gammadesk show {adapter.netuid}`) and connectivity, then retry.",
-            )
         console.print(
             kv_panel(
                 f"balance — {res.service} (SN{res.netuid})",
@@ -174,16 +172,14 @@ def register(app: typer.Typer) -> None:
         recorder = LedgerRecorder()
         adapter = build_adapter(service, cache, wallet=wallet, recorder=recorder)
         rows = adapter.models()
-        if json_out:
-            print_json(rows)
-            if not rows:
-                raise ServiceError(f"{adapter.ref.display_name} returned no models")
-            return
         if not rows:
             raise ServiceError(
                 f"{adapter.ref.display_name} returned no models.",
                 remediation=f"Check `gammadesk show {adapter.netuid}` and connectivity.",
             )
+        if json_out:
+            print_json(rows)
+            return
         has_prices = any("input_usd_per_mtok" in r for r in rows)
         cols = ["model"] + (["input $/Mtok", "output $/Mtok"] if has_prices else ["owner"])
         t = simple_table(f"models — {adapter.ref.display_name} (SN{adapter.netuid})", cols)

@@ -1,5 +1,7 @@
 # GammaDesk
 
+[![CI](https://github.com/zynorr/gammadesk/actions/workflows/ci.yml/badge.svg)](https://github.com/zynorr/gammadesk/actions/workflows/ci.yml)
+
 **One hotkey for every paid Bittensor service.**
 
 GammaDesk is a Python CLI and read-only web console for Bittensor's on-chain paid services. It

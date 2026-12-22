@@ -34,6 +34,10 @@ uv run bandit -q -r src
 uv run pip-audit
 ```
 
+CI (`.github/workflows/ci.yml`) runs `uv sync --locked --extra dev`, ruff, bandit, the offline
+suite and pip-audit on every push and pull request; a change should pass the same commands
+locally. The repository pins Python 3.14 in `.python-version`; uv installs it on demand.
+
 Pytest markers are declared in `pyproject.toml`: `unit`, `integration`, `security`,
 `live`, `financial_authorization_required`. The default `addopts` deselects `live` and
 the funded marker. Live tests create a throwaway hotkey and only make unsigned reads

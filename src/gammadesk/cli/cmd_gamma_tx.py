@@ -60,15 +60,10 @@ def register(gamma_app: typer.Typer) -> None:
             daily_spend_cap_gamma=cap_gamma,
             max_spend_tao=_decimal_opt(max_spend_tao, "max_spend_tao"),
         )
-        if json_out:
-            print_json(preview.model_dump(mode="json"))
-        else:
-            console.print(plan_panel(preview))
-            console.print(POLICY_KV)
-        if not dry_run:
+        def _run_mint() -> dict:
             from gammadesk.gamma.executor import execute_mint
 
-            result = execute_mint(
+            return execute_mint(
                 net,
                 w,
                 netuid=netuid,
@@ -76,7 +71,17 @@ def register(gamma_app: typer.Typer) -> None:
                 amount_tao=amount,
                 daily_spend_cap_gamma=cap_gamma,
             )
-            console.print(json.dumps(result, indent=1))
+
+        if json_out:
+            if dry_run:
+                print_json(preview.model_dump(mode="json"))
+                return
+            print_json({"plan": preview.model_dump(mode="json"), "execution": _run_mint()})
+            return
+        console.print(plan_panel(preview))
+        console.print(POLICY_KV)
+        if not dry_run:
+            console.print(json.dumps(_run_mint(), indent=1))
 
     @gamma_app.command("spend")
     @handle_errors
@@ -114,20 +119,25 @@ def register(gamma_app: typer.Typer) -> None:
             service_hotkey=resolved_hotkey,
             max_spend_tao=_decimal_opt(max_spend_tao, "max_spend_tao"),
         )
-        if json_out:
-            print_json(preview.model_dump(mode="json"))
-        else:
-            console.print(plan_panel(preview))
-            console.print(POLICY_KV)
-        if not dry_run:
+        def _run_spend() -> dict:
             from gammadesk.gamma.executor import execute_spend
 
             hot = preview.args.get("service_hotkey") or resolved_hotkey
-            result = execute_spend(
+            return execute_spend(
                 net,
                 w,
                 netuid=netuid,
                 service_hotkey_ss58=hot,
                 amount_gamma=amount,
             )
-            console.print(json.dumps(result, indent=1))
+
+        if json_out:
+            if dry_run:
+                print_json(preview.model_dump(mode="json"))
+                return
+            print_json({"plan": preview.model_dump(mode="json"), "execution": _run_spend()})
+            return
+        console.print(plan_panel(preview))
+        console.print(POLICY_KV)
+        if not dry_run:
+            console.print(json.dumps(_run_spend(), indent=1))

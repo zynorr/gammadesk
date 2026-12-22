@@ -7,18 +7,44 @@ import functools
 import typer
 from rich.panel import Panel
 
-from gammadesk.cli.formatting import console
+from gammadesk.cli.formatting import console, console_err, esc
 from gammadesk.utils.errors import GammaDeskError, ValidationError
 
 
+def _emit_json_error(exc_type: str, message: str, remediation: str | None, code: int) -> None:
+    """One JSON error document on stdout plus a one-line human note on stderr."""
+    print_json(
+        {
+            "error": {
+                "type": exc_type,
+                "message": message,
+                "remediation": remediation,
+                "exit_code": code,
+            }
+        }
+    )
+    line = f"{exc_type}: {message}"
+    if remediation:
+        line += f" (remediation: {remediation})"
+    console_err.print(esc(line))
+
+
 def handle_errors(fn):
-    """Convert GammaDeskError into a clean panel + stable exit code."""
+    """Convert GammaDeskError into a clean panel + stable exit code.
+
+    With ``--json`` the failure is a single JSON document on stdout (plus a one-line
+    note on stderr) instead of a Rich panel, so stdout stays machine-parseable.
+    """
 
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
+        json_mode = bool(kwargs.get("json_out"))
         try:
             return fn(*args, **kwargs)
         except GammaDeskError as exc:
+            if json_mode:
+                _emit_json_error(type(exc).__name__, exc.message, exc.remediation, exc.exit_code)
+                raise typer.Exit(code=exc.exit_code) from exc
             body = f"[bold red]{exc.message}[/bold red]"
             if exc.remediation:
                 body += f"\n[dim]remediation:[/dim] {exc.remediation}"
@@ -27,17 +53,23 @@ def handle_errors(fn):
         except typer.Exit:
             raise
         except KeyboardInterrupt:
-            console.print("[dim]interrupted[/dim]")
+            if json_mode:
+                _emit_json_error("KeyboardInterrupt", "interrupted", None, 130)
+            else:
+                console.print("[dim]interrupted[/dim]")
             raise typer.Exit(code=130) from None
         except Exception as exc:  # last-resort: no traceback for normal CLI use
-            console.print(
-                Panel(
-                    f"[bold red]{type(exc).__name__}: {str(exc)[:300]}[/red]\n"
-                    "[dim]Set GAMMADESK_LOG_LEVEL=DEBUG for structured logs.[/dim]",
-                    title="unexpected error",
-                    border_style="red",
+            if json_mode:
+                _emit_json_error(type(exc).__name__, str(exc)[:300], None, 1)
+            else:
+                console.print(
+                    Panel(
+                        f"[bold red]{type(exc).__name__}: {str(exc)[:300]}[/red]\n"
+                        "[dim]Set GAMMADESK_LOG_LEVEL=DEBUG for structured logs.[/dim]",
+                        title="unexpected error",
+                        border_style="red",
+                    )
                 )
-            )
             raise typer.Exit(code=1) from exc
 
     return wrapper

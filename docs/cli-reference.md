@@ -4,10 +4,11 @@ All commands are shown with their current `--help` output checked against the in
 
 ## Conventions
 
-- `--json` is available on all data commands and prints machine-readable output to stdout.
+- `--json` is available on all data commands and prints exactly one machine-readable JSON document to stdout.
+- JSON error contract: a failed `--json` command prints one error document on stdout (`{"error": {"type", "message", "remediation", "exit_code"}}`), prints a one-line human note to stderr, keeps the same exit code, and does not print a partial data payload before the error.
 - Exit codes: `0` success, `2` validation or usage error, `3` network, chain or service error, `4` financial authorization required, `5` security violation, `1` unexpected error.
-- Errors print a panel with a remediation line instead of a traceback. Set `GAMMADESK_LOG_LEVEL=DEBUG` for structured logs (sensitive headers are redacted).
-- A selected wallet is required by `balance`, `models` and the `gamma` subcommands (names only; keys stay in `~/.bittensor`).
+- In human mode errors print a panel with a remediation line instead of a traceback. Set `GAMMADESK_LOG_LEVEL=DEBUG` for structured logs (sensitive headers are redacted).
+- A selected wallet is required by `balance`, `balances`, `models`, `call` and the `gamma` subcommands (names only; keys stay in `~/.bittensor`).
 
 ## Core commands
 
