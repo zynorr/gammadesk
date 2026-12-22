@@ -5,7 +5,9 @@ from __future__ import annotations
 from decimal import Decimal
 from urllib.parse import quote as _urlquote
 
-from gammadesk.services.base import BaseServiceAdapter, paid_operation_blocked
+from gammadesk.services.base import BaseServiceAdapter, PaidCallResult, paid_operation_blocked
+from gammadesk.utils.errors import ValidationError
+from gammadesk.wallet.safety import require_financial_authorization
 
 API_BASE = "https://api.desearch.ai"
 
@@ -51,8 +53,26 @@ class DesearchAdapter(BaseServiceAdapter):
             "note": "Paid operation gated: awaiting wallet-owner authorization (docs/gamma-payments.md).",
         }
 
-    def web_search(self, query: str, start: int | None = None):
-        raise paid_operation_blocked("desearch.web_search")
+    # --- paid (gated by wallet-owner authorization) ------------------------------
+    def web_search(
+        self, query: str, start: int | None = None, *, max_cost_usd: Decimal, network: str
+    ) -> PaidCallResult:
+        """Paid GET /web?query=...; refused unless the owner scope matches exactly."""
+        scope = self.paid_call_scope(
+            "desearch.web_search", max_cost_usd=max_cost_usd, network=network
+        )
+        require_financial_authorization(scope, no_effect="No paid request was sent.")
+        estimate = self.web_search_unit_cost_usd()
+        if estimate is not None and estimate > max_cost_usd:
+            raise ValidationError(
+                f"estimated cost {estimate} USD exceeds max_cost_usd {max_cost_usd} USD",
+                remediation="Raise --max-cost-usd deliberately and update the authorization scope, or skip the call.",
+            )
+        path = f"/web?query={_urlquote(query)}"
+        if start is not None:
+            path += f"&start={int(start)}"
+        status, data, latency_ms, err = self._signed_request("GET", f"{API_BASE}{path}")
+        return self._paid_result("desearch.web_search", status, data, latency_ms, err)
 
     def search(self, query: str):
         raise paid_operation_blocked("desearch.search")

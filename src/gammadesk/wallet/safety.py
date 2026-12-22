@@ -36,17 +36,20 @@ def financial_execution_enabled() -> bool:
     return bool(auth and isinstance(auth.get("scope"), dict) and auth.get("approved_by"))
 
 
-def require_financial_authorization(scope: dict) -> dict:
+def require_financial_authorization(
+    scope: dict, *, no_effect: str = "No transaction was broadcast."
+) -> dict:
     """Return the authorization record if it matches ``scope`` exactly.
 
     Every key/value in the requested scope must be present and equal in the
-    authorization file's ``scope``. Contains no numeric tolerance.
+    authorization file's ``scope``. Contains no numeric tolerance. ``no_effect``
+    completes the refusal message (mint/spend say broadcast, paid calls say sent).
     """
     unauthorized = FinancialAuthorizationRequired(
-        "Financial execution is disabled in this build. No transaction was broadcast.",
+        f"Financial execution is disabled in this build. {no_effect}",
         remediation=(
             "A wallet owner must review the dry-run plan and create ~/.gammadesk/authorization.json "
-            f"with an exact matching scope before any mint/spend can execute. See {_RUNBOOK}."
+            f"with an exact matching scope before any mint/spend or paid call can execute. See {_RUNBOOK}."
         ),
     )
     auth = load_authorization()
@@ -56,7 +59,7 @@ def require_financial_authorization(scope: dict) -> dict:
     for k, v in scope.items():
         if str(approved.get(k)) != str(v):
             raise FinancialAuthorizationRequired(
-                f"Authorization scope mismatch on '{k}': approved={approved.get(k)!r} attempted={v!r}. No transaction was broadcast.",
+                f"Authorization scope mismatch on '{k}': approved={approved.get(k)!r} attempted={v!r}. {no_effect}",
                 remediation=f"Re-run the dry-run, review the plan, then update the authorization scope. See {_RUNBOOK}.",
             )
     return auth

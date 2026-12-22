@@ -45,6 +45,19 @@ Lists a service model catalogue. Chutes uses a signed gamma endpoint with USD pr
 ### `gammadesk ledger [--service S] [--limit N] [--export csv|json] [--out PATH] [--reconcile] [--json]`
 Shows local receipts (default 25 rows) with time, service, operation, HTTP status, latency, reported cost, payment status and verification. `--export` writes CSV or JSON (default `ledger_export.<fmt>`). `--reconcile` compares service-reported cost sums with balance snapshot deltas and prints warnings on drift; a note repeats the aggregate nature of chain spending.
 
+## Calls (paid, gated)
+
+### `gammadesk call desearch web --query Q --max-cost-usd X [--start N] [--dry-run] [--json]`
+### `gammadesk call chutes chat --model M --message TEXT --max-cost-usd X [--dry-run] [--json]`
+
+Paid operations need a selected wallet (the authorization scope includes the user hotkey). `--dry-run` prints the prepared request (method, signed path or URL, per-search cost estimate where available) and the exact authorization scope; nothing is signed or sent. `--dry-run --json` returns `{dry_run, preview, authorization_scope}`.
+
+Without `--dry-run` the request is attempted and refused with exit code 4 ("Financial execution is disabled in this build. No paid request was sent.") unless `~/.gammadesk/authorization.json` has an `approved_by` field and a `scope` whose every value matches as a string:
+
+`action=paid_api_call`, `operation` (`desearch.web_search` or `chutes.chat_completions`), `netuid`, `service_hotkey`, `hotkey`, `max_cost_usd`, `network`.
+
+On success the response is printed (`--json` carries it under `data`) and a ledger receipt is recorded (`verification=http_observation`, `payment_status=unknown`, or `charged_service_credit` when the body reports a cost field, `cost_source=body`). The Desearch call also refuses when the pricing document's per-search estimate exceeds `max_cost_usd`. No paid call has been executed against mainnet in this build; the path is covered by offline tests only.
+
 ## Wallet
 
 ### `gammadesk wallet list [--json]`

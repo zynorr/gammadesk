@@ -36,6 +36,7 @@ def build_app() -> typer.Typer:
         """GammaDesk — wallet-native client for Bittensor's paid subnet services."""
 
     from gammadesk.cli import (
+        cmd_call,
         cmd_core,
         cmd_gamma,
         cmd_gamma_extra,
@@ -49,6 +50,7 @@ def build_app() -> typer.Typer:
     cmd_core.register(app)
     cmd_registry.register(app)
     cmd_services.register(app)
+    cmd_call.register(app)
 
     wallet_app = typer.Typer(
         help="Wallet discovery/selection (names only; keys never leave ~/.bittensor).",

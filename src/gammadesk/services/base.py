@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 from urllib.parse import urlparse
 
@@ -73,6 +74,20 @@ def openai_model_rows(data: Any) -> list[dict]:
     if not isinstance(rows, list):
         return []
     return [row for row in rows if isinstance(row, dict)]
+
+
+@dataclass
+class PaidCallResult:
+    service: str
+    netuid: int
+    operation: str
+    http_status: int | None = None
+    verification: str = "http_observation"
+    latency_ms: int | None = None
+    cost_usd_reported: str | None = None
+    payment_status: str = "unknown"
+    data: Any = None
+    error: str | None = None
 
 
 @dataclass
@@ -151,9 +166,14 @@ class BaseServiceAdapter:
         return path
 
     def _http_get(
-        self, url: str, *, headers: dict[str, str] | None = None
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+        method: str = "GET",
+        body: bytes = b"",
     ) -> tuple[int | None, Any, int | None, str | None]:
-        """GET ``url``; return (status, parsed body, latency_ms, transport error).
+        """HTTP request; return (status, parsed body, latency_ms, transport error).
 
         JSON is preferred; a non-JSON body is wrapped as {"text": ...} so callers can
         report it without raising.
@@ -164,7 +184,9 @@ class BaseServiceAdapter:
         err: str | None = None
         try:
             with self._client() as client:
-                r = client.get(url, headers=headers) if headers else client.get(url)
+                r = client.request(
+                    method, url, headers=headers, content=body if body else None
+                )
                 status = r.status_code
                 try:
                     data = r.json()
@@ -185,6 +207,9 @@ class BaseServiceAdapter:
         latency_ms: int | None,
         verification: str,
         notes: str | None,
+        cost_usd_reported: str | None = None,
+        cost_source: str | None = None,
+        payment_status: str = "not_charged",
     ) -> None:
         if self.recorder is None:
             return
@@ -197,9 +222,10 @@ class BaseServiceAdapter:
                 operation=operation,
                 http_status=http_status,
                 latency_ms=latency_ms,
-                cost_usd_reported=None,
-                cost_source="none_readonly" if (http_status or 0) < 400 else "none_error",
-                payment_status="not_charged",
+                cost_usd_reported=cost_usd_reported,
+                cost_source=cost_source
+                or ("none_readonly" if (http_status or 0) < 400 else "none_error"),
+                payment_status=payment_status,
                 verification=verification,
                 notes=notes,
             )
@@ -239,6 +265,88 @@ class BaseServiceAdapter:
             notes=notes,
         )
         return status, data, latency_ms
+
+    def _signed_request(
+        self, method: str, url: str, *, body: bytes = b""
+    ) -> tuple[int | None, Any, int | None, str | None]:
+        """Signed btauth/1 request (GET, or POST with body); signs the exact request sent."""
+        ensure_safe_service_url(url)
+        wallet = self._require_wallet()
+        u = urlparse(url)
+        path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+        headers = signed_headers(
+            wallet, method=method, path=path, body=body, receiver_ss58=self.service_hotkey
+        )
+        if body:
+            headers = {**headers, "Content-Type": "application/json"}
+        full_url = f"{u.scheme}://{u.netloc}{path}"
+        return self._http_get(full_url, headers=headers, method=method, body=body)
+
+    def paid_call_scope(self, operation: str, *, max_cost_usd: Decimal, network: str) -> dict:
+        """Scope a wallet-owner authorization file must match before a paid call runs."""
+        user = self.user_hotkey()
+        if user is None:
+            raise ValidationError(
+                "A wallet is required for paid calls.",
+                remediation="Run `gammadesk wallet list` and `gammadesk wallet select <wallet> --hotkey <hotkey>`.",
+            )
+        return {
+            "action": "paid_api_call",
+            "operation": operation,
+            "netuid": self.netuid,
+            "service_hotkey": self.service_hotkey,
+            "hotkey": user,
+            "max_cost_usd": str(max_cost_usd),
+            "network": network,
+        }
+
+    def _paid_result(
+        self,
+        operation: str,
+        http_status: int | None,
+        data: Any,
+        latency_ms: int | None,
+        err: str | None,
+    ) -> PaidCallResult:
+        """Classify a paid response, record a receipt and return the result."""
+        ok = bool(http_status and 200 <= http_status < 300)
+        cost: str | None = None
+        if isinstance(data, dict):
+            for key in ("cost_usd", "price_usd", "charged_usd", "cost"):
+                val = data.get(key)
+                if isinstance(val, (str, int, float)) and str(val).strip() not in ("", "None"):
+                    cost = str(val)
+                    break
+        if err:
+            notes = err
+        elif ok:
+            notes = None
+        else:
+            notes = f"http_{http_status}"
+        payment_status = "not_charged"
+        if ok:
+            payment_status = "charged_service_credit" if cost else "unknown"
+        self._record_call(
+            operation=operation,
+            http_status=http_status,
+            latency_ms=latency_ms,
+            verification="http_observation",
+            notes=notes,
+            cost_usd_reported=cost,
+            cost_source="body" if cost else ("none_unavailable" if ok else "none_error"),
+            payment_status=payment_status,
+        )
+        return PaidCallResult(
+            service=self.ref.display_name,
+            netuid=self.netuid,
+            operation=operation,
+            http_status=http_status,
+            latency_ms=latency_ms,
+            cost_usd_reported=cost,
+            payment_status=payment_status,
+            data=data,
+            error=None if ok else _error_message(http_status, data),
+        )
 
     def _public_get(self, url: str, *, operation: str) -> tuple[int | None, Any, int | None]:
         """Unsigned GET with the same URL checks and ledger recording."""

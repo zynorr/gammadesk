@@ -5,6 +5,8 @@
 - Manifest-driven gamma balance adapter for 18 additional services verified live with signed
   btauth/1 reads (HTTP 200, hotkey echoed): 24 services total.
 - `gammadesk balances [--json]`: batch balance table across every service with a verified adapter.
+- Gated `gammadesk call` commands (`call desearch web`, `call chutes chat`): `--dry-run`
+  previews, exact-scope `paid_api_call` authorization, ledger receipts. Not executed live.
 
 ## 0.1.0
 

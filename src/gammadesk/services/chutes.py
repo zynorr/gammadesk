@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from gammadesk.services.base import BaseServiceAdapter, openai_model_rows, paid_operation_blocked
+import json
+from decimal import Decimal
+
+from gammadesk.services.base import BaseServiceAdapter, PaidCallResult, openai_model_rows
+from gammadesk.wallet.safety import require_financial_authorization
 
 GAMMA_BASE = "https://api.chutes.ai"
 FALLBACK_CHAT_ENDPOINT = "https://llm.chutes.ai/v1/chat/completions"
@@ -50,5 +54,16 @@ class ChutesAdapter(BaseServiceAdapter):
             "note": "Paid operation gated: awaiting wallet-owner authorization (docs/gamma-payments.md).",
         }
 
-    def chat(self, model: str, messages: list[dict]):
-        raise paid_operation_blocked("chutes.chat_completions")
+    def chat(
+        self, model: str, messages: list[dict], *, max_cost_usd: Decimal, network: str
+    ) -> PaidCallResult:
+        """Paid POST to the chat endpoint; refused unless the owner scope matches exactly."""
+        scope = self.paid_call_scope(
+            "chutes.chat_completions", max_cost_usd=max_cost_usd, network=network
+        )
+        require_financial_authorization(scope, no_effect="No paid request was sent.")
+        body = json.dumps({"model": model, "messages": messages}).encode("utf-8")
+        status, data, latency_ms, err = self._signed_request(
+            "POST", self.chat_endpoint(), body=body
+        )
+        return self._paid_result("chutes.chat_completions", status, data, latency_ms, err)

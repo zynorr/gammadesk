@@ -15,6 +15,7 @@ been minted or spent, and no paid API call has been made. See [Limitations](#lim
 - **Signed requests**: btauth/1 headers produced locally with `bt.http_auth.sign`; the private key never leaves your machine.
 - **Balances and catalogues**: USD balance lookups across 24 services (six service-specific adapters plus 18 manifest-verified gamma-balance services; `gammadesk balances`); model catalogues for Chutes (signed), SayGM and Engy (public).
 - **Gamma**: chain state reads, live mint quotes, and SDK transaction plans with fees, effects and client-side policy. Plans are dry runs; broadcasting requires a wallet-owner authorization file and is refused otherwise.
+- **Paid calls (gated)**: `gammadesk call desearch web --query ...` and `gammadesk call chutes chat --model ... --message ...` build the signed request; `--dry-run` shows it with the exact authorization scope, and execution is refused (exit 4) unless a wallet-owner authorization file matches the scope.
 - **Ledger and console**: SQLite receipts with verification levels, balance snapshots, reconciliation and CSV/JSON export; `gammadesk console export` writes data for the static read-only console in `web/console/` (no wallet, keys or signing in the browser).
 
 ## Why it exists

@@ -80,7 +80,7 @@ Balance responses share one schema: `{hotkey, credited_usd, used_usd, remaining_
 
 `gammadesk balances` runs all 24 in one table. SN117 EveryFrame answered HTTP 402 to an unfunded hotkey and is not counted as verified; services without a verified balance adapter stay unadapted and `balance` reports them as unsupported.
 
-Paid operations (Desearch search, Chutes chat) are not executable in this build. Adapters can prepare request previews; calling them raises the financial gate.
+Paid operations (`desearch.web_search`, `chutes.chat_completions`) are implemented behind the wallet-owner authorization gate. `gammadesk call ... --dry-run` prints the request and the exact authorization scope; without the matching `~/.gammadesk/authorization.json` the adapter refuses with exit code 4 before signing ("No paid request was sent."). The gate lives in the adapter, so a direct Python call is refused the same way. No paid call has been executed; the path is covered by offline tests only.
 
 ## Coverage tiers
 

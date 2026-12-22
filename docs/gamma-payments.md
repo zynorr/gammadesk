@@ -60,9 +60,11 @@ Purpose: convert the dry-run boundary into live evidence with a minimal, reviewa
 | Step 4 | Execute the mint; read `gamma_deposit(22, hotkey)` back |
 | Step 5 | Authorize a 0.5 gamma spend at Desearch's service hotkey `5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP`; execute; `gamma_spent` should increase by 0.5 |
 | Step 6 | Poll `gammadesk balance desearch`: `credited_usd` should rise to about 0.50 |
-| Step 7 | One paid call: signed `GET https://api.desearch.ai/web?query=<topic>`; expect 200 and a cost in the response headers or body |
+| Step 7 | One paid call: `gammadesk call desearch web --query "<topic>" --max-cost-usd 0.05 --dry-run`, then the same command without `--dry-run` once the `paid_api_call` scope is in `authorization.json`; expect 200 and a cost in the response body |
 | Expected exposure | About 0.0107 TAO (0.01 mint plus roughly 0.00066 fee), roughly 1.78 USD at the quoted price at the time of writing. The gamma credit remains spendable at the service |
 | Rollback | None on chain. Gamma cannot be converted back to alpha or TAO. Remaining credit can only be spent at the service or moved between deposits |
 | Expected evidence | Mint and spend transaction references; deposit and `gamma_spent` reads; service balance delta; ledger rows |
+
+The paid-call gate uses the same authorization file with its own scope: `action=paid_api_call`, `operation` (`desearch.web_search` or `chutes.chat_completions`), `netuid`, `service_hotkey`, `hotkey`, `max_cost_usd`, `network`. Without it the call is refused with exit code 4 and "No paid request was sent.".
 
 Until the owner authorizes this runbook, the honest status is: planned, not proven.
