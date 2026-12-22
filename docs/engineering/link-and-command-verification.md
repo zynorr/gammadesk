@@ -13,9 +13,10 @@ image against the filesystem:
   docs/engineering-decisions.md, docs/verification-summary.md, docs/screenshots/.
 - Em or en dashes remaining in scanned files: 0.
 
-The four images referenced by the README exist at docs/assets/services-explorer.png,
-service-details.png, gamma-overview.png and usage-ledger.png. They are the Chromium 1440 px
-captures from the Phase 3.6 browser QA run.
+The four screenshots live under docs/assets/ (services-explorer.png, service-details.png,
+gamma-overview.png, usage-ledger.png). They are the Chromium 1440 px captures from the Phase 3.6
+browser QA run. The README no longer embeds them; the files remain for the docs and the
+submission archive.
 
 ## CLI help capture
 

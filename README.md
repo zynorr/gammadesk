@@ -13,8 +13,6 @@ and Infrastructure). Everything described as working below runs with zero funds.
 Financial execution is disabled: no Gamma has been minted or spent, and no paid API
 call has been made. See [docs/limitations.md](docs/limitations.md).
 
-![Services Explorer](docs/assets/services-explorer.png)
-
 ## Why GammaDesk exists
 
 Bittensor subnets can publish paid services in the chain's `services` registry.
@@ -50,7 +48,9 @@ signing, balance reads, payment planning and a local ledger.
 - **Ledger**: SQLite receipts with verification levels, balance snapshots,
   reconciliation, and CSV/JSON export.
 - **Console**: `gammadesk console export` writes data for the static read-only web
-  console in `web/console/`. No wallet, keys or signing in the browser.
+  console in `web/console/`. No wallet, keys or signing in the browser. The
+  committed `web/console/data.js` is a cached snapshot (block 9,774,655, scanned
+  2026-12-22 00:45 UTC) and the UI labels it as cached.
 
 ## Verified integrations
 
@@ -140,29 +140,46 @@ plan is not a payment; see [docs/gamma-payments.md](docs/gamma-payments.md).
 
 ## Architecture
 
-```
-Bittensor finney                  service manifests (HTTPS)
-      |                                   |
-      v                                   v
- registry/scanner ---------------> registry/fetcher (hardened, pinned IP)
-      |                                   |
-      '----------> registry/normalizer <-'
-                        |
-                        v
-            cached service catalog (NormalizedService)
-                        |
-      +-----------------+------------------+
-      v                                    v
- services/* adapters                 gamma/reader quotes planner
- (signer -> HTTP -> ledger)          (reads, quote, dry-run plans, gate)
-      |                                    |
-      +----------> wallet/ (names, keys via SDK, btauth signer, safety gate)
-                        |
-                        v
-                 ledger/ (SQLite: requests, chain_spends, balance_snapshots)
-                        |
-                        v
-              cli/ (Typer + Rich)  and  console export -> web/console/
+```mermaid
+flowchart TD
+    subgraph chain["Bittensor mainnet"]
+        REG["services registry"]
+        GSTATE["gamma state"]
+    end
+
+    subgraph registry["registry/"]
+        SCAN["scanner"]
+        FETCH["fetcher<br/>HTTPS only, pinned IP"]
+        NORM["normalizer"]
+    end
+
+    MAN["service manifests<br/>untrusted HTTPS input"]
+    CAT[("cached catalog<br/>NormalizedService")]
+    ADAPT["services/* adapters"]
+    GAM["gamma/ reader, quotes, planner"]
+    SIGN["wallet/<br/>identity, btauth/1 signer, safety gate"]
+    SVC["subnet service endpoints"]
+    LED[("ledger/ SQLite<br/>requests, snapshots, chain_spends")]
+    CLI["cli/ Typer + Rich"]
+    CON["web/console<br/>static, read-only"]
+
+    SCAN --> REG
+    SCAN --> FETCH
+    FETCH --> MAN
+    FETCH --> NORM
+    NORM --> CAT
+
+    CAT --> ADAPT
+    CAT --> GAM
+    CAT --> CLI
+
+    ADAPT --> SIGN
+    SIGN -->|"btauth/1 signed GET"| SVC
+    ADAPT --> LED
+    GAM --> GSTATE
+    GAM -->|"dry-run plans only"| CLI
+    LED --> CLI
+    CLI --> CON
 ```
 
 Details: [docs/architecture.md](docs/architecture.md).
@@ -196,16 +213,6 @@ Full threat notes, including the DNS resolver trust assumption:
   provides no native wheels.
 
 Complete list: [docs/limitations.md](docs/limitations.md).
-
-## Screens
-
-![Service detail](docs/assets/service-details.png)
-![Usage ledger](docs/assets/usage-ledger.png)
-![Gamma overview](docs/assets/gamma-overview.png)
-
-The console data file `web/console/data.js` is a cached snapshot (block 9,774,655,
-scanned 2026-12-22 00:45 UTC) and the UI labels it as cached. Regenerate it with
-`gammadesk console export --out web/console`.
 
 ## Development
 

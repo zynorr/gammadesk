@@ -2,6 +2,50 @@
 
 GammaDesk is a Python package with a Typer CLI, a small HTTP layer and one SQLite file. There is no server component and no key custody. This page describes how the code is organised and why.
 
+## Overview
+
+```mermaid
+flowchart TD
+    subgraph chain["Bittensor mainnet"]
+        REG["services registry"]
+        GSTATE["gamma state"]
+    end
+
+    subgraph registry["registry/"]
+        SCAN["scanner"]
+        FETCH["fetcher<br/>HTTPS only, pinned IP"]
+        NORM["normalizer"]
+    end
+
+    MAN["service manifests<br/>untrusted HTTPS input"]
+    CAT[("cached catalog<br/>NormalizedService")]
+    ADAPT["services/* adapters"]
+    GAM["gamma/ reader, quotes, planner"]
+    SIGN["wallet/<br/>identity, btauth/1 signer, safety gate"]
+    SVC["subnet service endpoints"]
+    LED[("ledger/ SQLite<br/>requests, snapshots, chain_spends")]
+    CLI["cli/ Typer + Rich"]
+    CON["web/console<br/>static, read-only"]
+
+    SCAN --> REG
+    SCAN --> FETCH
+    FETCH --> MAN
+    FETCH --> NORM
+    NORM --> CAT
+
+    CAT --> ADAPT
+    CAT --> GAM
+    CAT --> CLI
+
+    ADAPT --> SIGN
+    SIGN -->|"btauth/1 signed GET"| SVC
+    ADAPT --> LED
+    GAM --> GSTATE
+    GAM -->|"dry-run plans only"| CLI
+    LED --> CLI
+    CLI --> CON
+```
+
 ## Layout
 
 ```

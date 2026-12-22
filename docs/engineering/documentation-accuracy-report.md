@@ -29,7 +29,8 @@ SDK (bittensor 11.3.16), the captured CLI help output, or the recorded live evid
   `docs/verification-summary.md` at their old paths. Those pages now live at
   docs/getting-started.md, docs/engineering/decisions.md and
   docs/engineering/verification-summary.md.
-- Screenshots moved from `docs/screenshots/` to `docs/assets/`; all image paths were updated.
+- Screenshots moved from `docs/screenshots/` to `docs/assets/`; the README dropped its image
+  embeds in a later pass, so the files now serve the docs and the submission archive only.
 - Removed em dashes and en dashes across the public docs and rewrote the affected sentences.
 - Replaced absolute statements about the registry size (for example "32 services") with dated
   observations and a pointer to the dynamic scan.
