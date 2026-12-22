@@ -8,16 +8,19 @@ from __future__ import annotations
 
 import io
 
+import pytest
 from rich.console import Console
 
 from gammadesk.cli.formatting import (
     add_safe_row,
     console,
+    harden_stream,
     headline,
     kv_block,
     muted,
     plan_panel,
     services_table,
+    services_view,
     simple_table,
     text_block,
     verification_short,
@@ -135,3 +138,35 @@ def test_kv_block_folds_long_value_at_narrow_width(monkeypatch):
     out = cap.get()
     assert out.count("y") >= 90  # folded, not truncated
     assert "[" not in out
+
+
+def test_harden_stream_replaces_unencodable_characters():
+    bad = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", errors="strict")
+    with pytest.raises(UnicodeEncodeError):
+        bad.write("τ")
+    buf = io.BytesIO()
+    w = io.TextIOWrapper(buf, encoding="cp1252", errors="strict")
+    harden_stream(w)
+    w.write("τ ok")
+    w.flush()
+    assert "? ok" in buf.getvalue().decode("cp1252")
+
+
+def test_legacy_cp1252_stream_gets_ascii_boxes_and_no_crash():
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+    harden_stream(stream)
+    legacy = Console(width=70, file=stream)
+    legacy.print(services_table([_evil_service()]))
+    stream.flush()
+    out = raw.getvalue().decode("cp1252")
+    assert "━" not in out  # Rich substitutes ASCII rules for non-UTF encodings
+    assert "ok" in out
+
+
+def test_services_view_is_compact_below_64_columns():
+    compact = services_view([_evil_service()], width=50)
+    assert isinstance(compact, str)
+    assert "evil" in compact and "Manifest" not in compact
+    table = services_view([_evil_service()], width=120)
+    assert not isinstance(table, str)

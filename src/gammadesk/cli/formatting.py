@@ -15,6 +15,24 @@ from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
+
+def harden_stream(stream) -> None:
+    """Relax a legacy-encoded stream so non-encodable data does not crash output.
+
+    Windows consoles and pipes using cp1252 (or similar) cannot encode characters
+    that occur in Bittensor data (tau/chi amounts, em dashes in service names).
+    Reconfiguring with errors="replace" keeps the CLI printing.
+    """
+    try:
+        enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if enc and enc not in ("utf8", "utf8sig"):
+            stream.reconfigure(errors="replace")
+    except Exception:
+        pass  # nosec B110
+
+
+# Rich renders ASCII boxes by itself when the stream encoding is not UTF-*; the
+# only extra fallback needed is tolerant writing of non-encodable data (see main).
 console = Console(highlight=False)
 #: Human-readable diagnostics that must not pollute machine-readable stdout.
 console_err = Console(stderr=True, highlight=False)
@@ -136,6 +154,16 @@ def services_table(services: list, *, width: int | None = None) -> Table:
             row.append(esc((s.last_checked or "")[5:16].replace("T", " ")))
         t.add_row(*row)
     return t
+
+
+def services_view(services: list, *, width: int | None = None):
+    """Services as a table, or compact lines below 64 columns."""
+    width = width or console.width
+    if width < 64:
+        return "\n".join(
+            f"{s.netuid:>4}  {esc(s.display_name)}  {badge(s.verification)}" for s in services
+        )
+    return services_table(services, width=width)
 
 
 def verification_counts(services: list) -> dict:

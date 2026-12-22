@@ -109,3 +109,39 @@ def test_ledger_uses_short_verification_labels(gd_home):
     assert r.exit_code == 0, r.output
     assert "hotkey-echo" in r.output
     assert "signed_hotkey_echo" not in r.output
+
+
+def test_narrow_services_use_compact_lines(gd_home, monkeypatch):
+    _seed(gd_home)
+    from gammadesk.cli.formatting import console
+
+    monkeypatch.setattr(console, "width", 40)
+    r = runner.invoke(app, ["services"])
+    assert r.exit_code == 0, r.output
+    assert "Desearch" in r.output
+    assert "Paid services (" not in r.output  # compact list, not a table
+
+
+def test_narrow_doctor_uses_compact_rows(gd_home, monkeypatch):
+    from gammadesk.cli.formatting import console
+
+    monkeypatch.setattr(console, "width", 40)
+    r = runner.invoke(app, ["doctor", "--offline"])
+    assert r.exit_code == 0, r.output
+    assert "Environment" in r.output and "OK" in r.output
+
+
+def test_narrow_ledger_uses_compact_lines(gd_home, monkeypatch):
+    from gammadesk.cli.formatting import console
+    from gammadesk.ledger.recorder import LedgerRecorder
+
+    rec = LedgerRecorder()
+    rec.record_http_call(
+        service="Desearch", netuid=22, operation="balance", http_status=200, latency_ms=12,
+        service_hotkey="k", user_hotkey="u", verification="signed_hotkey_echo", notes=None,
+    )
+    monkeypatch.setattr(console, "width", 40)
+    r = runner.invoke(app, ["ledger"])
+    assert r.exit_code == 0, r.output
+    assert "Desearch" in r.output and "hotkey-echo" in r.output
+    assert "Ledger - last" not in r.output

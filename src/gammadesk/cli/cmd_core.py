@@ -88,9 +88,19 @@ def register(app: typer.Typer) -> None:
         for group, _name, _ok, _det in results:
             if group not in groups:
                 groups.append(group)
+        narrow = console.width < 70
         for group in groups:
             console.print()
             heading(group)
+            if narrow:
+                for row_group, name, ok, det in results:
+                    if row_group != group:
+                        continue
+                    status = "[green]OK[/green]" if ok else "[red]FAIL[/red]"
+                    console.print(f"{esc(name)}  {status}")
+                    if det:
+                        console.print(f"  [dim]{esc(det)}[/dim]")
+                continue
             grid = Table.grid(padding=(0, 2))
             grid.add_column(no_wrap=True)
             grid.add_column(no_wrap=True)

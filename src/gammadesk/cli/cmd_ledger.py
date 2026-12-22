@@ -72,32 +72,43 @@ def register(app: typer.Typer) -> None:
             if not rows:
                 muted("Ledger is empty. Run `gammadesk balance desearch` to record a signed call.")
                 return
-            narrow = console.width < 95
-            columns = ["time", "service", "op", "http"]
-            if not narrow:
-                columns.append("ms")
-            columns += ["cost $", "payment", "verification"]
-            t = simple_table(
-                f"Ledger - last {len(rows)} receipts (local; costs service-reported)",
-                columns,
-                fold=("service",),
-            )
-            for r in rows:
-                cells = [
-                    (r["ts_utc"] or "")[5:19].replace("T", " "),
-                    r["service"],
-                    r["operation"],
-                    r["http_status"] if r["http_status"] is not None else "-",
-                ]
+            if console.width < 70:
+                for r in rows:
+                    when = (r["ts_utc"] or "")[5:19].replace("T", " ")
+                    status = r["http_status"] if r["http_status"] is not None else "-"
+                    console.print(
+                        esc(
+                            f"{when}  {r['service']}  {r['operation']}  "
+                            f"http {status}  {verification_short(r['verification'])}"
+                        )
+                    )
+            else:
+                narrow = console.width < 95
+                columns = ["time", "service", "op", "http"]
                 if not narrow:
-                    cells.append(r["latency_ms"] if r["latency_ms"] is not None else "-")
-                cells += [
-                    r["cost_usd_reported"] or "-",
-                    r["payment_status"],
-                    verification_short(r["verification"]),
-                ]
-                add_safe_row(t, *cells)
-            console.print(t)
+                    columns.append("ms")
+                columns += ["cost $", "payment", "verification"]
+                t = simple_table(
+                    f"Ledger - last {len(rows)} receipts (local; costs service-reported)",
+                    columns,
+                    fold=("service",),
+                )
+                for r in rows:
+                    cells = [
+                        (r["ts_utc"] or "")[5:19].replace("T", " "),
+                        r["service"],
+                        r["operation"],
+                        r["http_status"] if r["http_status"] is not None else "-",
+                    ]
+                    if not narrow:
+                        cells.append(r["latency_ms"] if r["latency_ms"] is not None else "-")
+                    cells += [
+                        r["cost_usd_reported"] or "-",
+                        r["payment_status"],
+                        verification_short(r["verification"]),
+                    ]
+                    add_safe_row(t, *cells)
+                console.print(t)
             muted(
                 "Local receipts only, not per-request on-chain records; "
                 "chain gamma_spent is an aggregate counter."

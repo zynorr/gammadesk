@@ -14,7 +14,7 @@ from gammadesk.cli.formatting import (
     headline,
     kv_block,
     muted,
-    services_table,
+    services_view,
     simple_table,
     text_block,
     verification_counts,
@@ -56,7 +56,7 @@ def register(app: typer.Typer) -> None:
                 }
             )
             return
-        console.print(services_table(result.normalized))
+        console.print(services_view(result.normalized))
         counts = verification_counts(result.normalized)
         summary = "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))
         muted(summary)
@@ -74,7 +74,7 @@ def register(app: typer.Typer) -> None:
             return
         if snap:
             muted(f"cached snapshot from {snap.scanned_at} (block {snap.block}) - NOT live")
-        console.print(services_table(services))
+        console.print(services_view(services))
 
     @app.command("show")
     @handle_errors
@@ -127,8 +127,8 @@ def register(app: typer.Typer) -> None:
         if svc.endpoints:
             t = simple_table(
                 "Endpoints",
-                ["type", "name", "endpoint", "spec/models/pricing"],
-                fold=("endpoint", "spec/models/pricing"),
+                ["type", "name", "endpoint", "extra"],
+                fold=("endpoint", "extra"),
             )
             for e in svc.endpoints:
                 extra = " ".join(x for x in [e.spec, e.models, e.pricing] if x)

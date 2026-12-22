@@ -12,6 +12,10 @@
   note on stderr, keeps its exit code, and prints no partial data payload before the error.
 - GitHub Actions CI (`.github/workflows/ci.yml`): locked sync, ruff, bandit, offline pytest and
   pip-audit, with the README badge and a `.python-version` pin (3.14).
+- Terminal output redesign: a presentation kit (`headline`, `kv_block`, `muted`, tables with
+  folding columns), structured `show` sections, grouped `doctor` output, short verification
+  labels in tables, compact layouts below 64/70 columns and ASCII box fallback with
+  tolerant encoding on legacy console streams.
 
 ## 0.1.0
 
