@@ -71,9 +71,10 @@ with explicit reasons instead of crashing.
 
 ## Demo video
 
-`submission/assets/gammadesk-demo.mp4` — ~2½-minute captioned 1080p walkthrough (real terminal
-capture + real console in Chromium, zero funds, paid gate closed). Narration script and claims
-checklist: `submission/demo-script.md`. Evidence tiers: `submission/final-evidence-register.md`.
+`submission/assets/gammadesk-demo.mp4` — ~2½-minute **narrated, captioned** 1080p walkthrough (real
+terminal capture + real console in Chromium, zero funds, paid gate closed; silent master kept as
+`gammadesk-demo-silent.mp4`). Narration script and claims checklist: `submission/demo-script.md`.
+Evidence tiers: `submission/final-evidence-register.md`.
 
 ## Screens (real browser captures, 1440px)
 

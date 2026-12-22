@@ -1,8 +1,6 @@
 ﻿# GammaDesk — Demo Script (final video + narration)
 
-Deliverable: `submission/assets/gammadesk-demo.mp4` (1920×1080, H.264, 30 fps, ~2 min 30 s,
-silent with on-screen caption bars; voice-over lines below can be recorded on top using the
-scene timings). Captured 2026-12-22 UTC against live mainnet (finney), zero funds, gate closed.
+Deliverable: `submission/assets/gammadesk-demo.mp4` (1920×1080, H.264, 30 fps, ~2 min 30 s, **narrated** — synthesized voice track, `en-US-GuyNeural` via edge-tts, embedded as AAC — plus on-screen caption bars; the narration lines below ARE the embedded voice track; silent master: `submission/assets/gammadesk-demo-silent.mp4`). Captured 2026-12-22 UTC against live mainnet (finney), zero funds, gate closed.
 All terminal footage is real captured output (`submission/demo-captures/terminal-session*.txt`);
 browser footage is the real console in Chromium (Playwright, local fallback — ScreenCLI AI
 recording requires login/API key; see screencli-recording-report.md).

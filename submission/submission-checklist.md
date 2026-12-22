@@ -26,7 +26,7 @@ Prepared 2026-12-22 (UTC). Rules re-verified against the live HackQuest page thi
 |---|---|---|
 | Project name/description/track | `submission/project-overview.md` (ready-to-paste text) | ✅ complete |
 | Open-source repo + prototype | Local git repo, 168+ files, MIT, README w/ quickstart+screens+disclosure, tests (92 offline + 13 live), uv.lock, clean-room wheel verified | ✅ complete locally — **push requires approval** |
-| Demo video | `submission/assets/gammadesk-demo.mp4` (2:31, 1920×1080 h264, captioned, silent) + `demo-script.md` + `video-quality-report.md` + captures in `demo-captures/` | ✅ complete & ffprobe/frame-verified |
+| Demo video | `submission/assets/gammadesk-demo.mp4` (2:31, 1920×1080 h264, **narrated AAC voice track + captions**; silent master `gammadesk-demo-silent.mp4`) + `demo-script.md` + `video-quality-report.md` + captures in `demo-captures/` | ✅ complete & ffprobe/frame-verified |
 | Short pitch / GTM | `submission/project-pitch.md` (10s/30s/90s + 5 slides + GTM) | ✅ complete |
 | Evidence & Q&A (support) | `final-evidence-register.md`, `final-judging-assessment.md`, `judge-questions.md` | ✅ complete |
 | ScreenCLI report | `screencli-recording-report.md` (blocked on credentials in this env — commands ready-to-run; Playwright fallback executed) | ✅ documented honestly |
@@ -72,7 +72,7 @@ git status --short && git log --oneline -3
 - 32 services discovered / 6 auth+balance tested / 0 paid-tested — tiers never merged.
 - ScreenCLI AI recording blocked on credentials here; browser footage recorded with local
   Playwright/Chromium (labelled in the video).
-- Video is 2:31 (all scenes present; narration script optional).
+- Video is 2:31 with synthesized narration + captions (silent master kept as `gammadesk-demo-silent.mp4`).
 - Demo shows ledger with 11+ receipts; console export timestamp visible in footage (real).
 
 ## Exact submission checklist (tick in order)

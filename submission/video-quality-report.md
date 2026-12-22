@@ -9,8 +9,8 @@ Verified 2026-12-22 with ffprobe + frame inspection (ffmpeg static build).
 | Container / codec | MP4 / H.264 (libx264, CRF 20, yuv420p, +faststart) |
 | Resolution / fps | 1920×1080 / 30 |
 | Duration | **151.23 s (2:31)** |
-| File size | 3,876,230 bytes (~3.9 MB) |
-| Audio | **none** — silent video with on-screen captions; narration lines provided in demo-script.md for optional voice-over |
+| File size | 3,876,230 bytes silent master (`gammadesk-demo-silent.mp4`); **6,464,251 bytes voiced (`gammadesk-demo.mp4`)** |
+| Audio | **AAC narration, 48 kHz stereo, 192 kbps** — synthesized voice (`en-US-GuyNeural` via `edge-tts`) + on-screen captions; silent master retained |
 | Captions | burned into cards + per-scene caption bars (terminal segments & browser segment) |
 
 ## Segment map (assembled, verified via concat list)
@@ -25,6 +25,19 @@ Verified 2026-12-22 with ffprobe + frame inspection (ffmpeg static build).
 | 6 | Mid card (more CLI) | 5 s | PIL render |
 | 7 | Terminal session 2 | ~19 s | REAL capture `demo-captures/terminal-session-2.txt` (models chutes prices, spend dry-run violation, console export) |
 | 8 | Evidence card (LIVE vs BLOCKED) | 16 s | PIL render (`card_outro.png`) |
+
+## Voice track (added 2026-12-22, after the initial release)
+
+- Voice: `en-US-GuyNeural` (neural TTS via `edge-tts`), rate +4% — every clip fit its scene at the
+  baseline rate; no tempo stretching needed.
+- Structure: 8 per-scene clips synthesized from the narration lines in `demo-script.md`, placed at
+  the exact segment offsets (0.0, 9.0, 17.0, 79.03, 84.03, 111.6, 116.6, 135.23 s) with ffmpeg
+  `adelay` + `amix` (normalize=0), padded to the full 151.23 s, encoded AAC 48 kHz stereo 192 kbps.
+- Measured: mean volume −24.9 dB, max −4.6 dB (no clipping); full decode with zero errors;
+  silence-map speech blocks align to their scenes; the video stream was copied, not re-encoded.
+- Silent master retained: `submission/assets/gammadesk-demo-silent.mp4`.
+- Generation artifacts: clips `/home/lawes/vo_clips/`, manifest `/home/lawes/vo_manifest.json`,
+  script `/home/lawes/p6_add_voice.py`, final mux `/home/lawes/p6_mux_final.sh`.
 
 ## Verification performed
 
@@ -54,7 +67,7 @@ Verified 2026-12-22 with ffprobe + frame inspection (ffmpeg static build).
 - Length is 2:31 vs the proposed 3–4 min target: every planned scene is present; per-frame pacing
   is 3.1 s and cards 5–16 s. Extending is safe (slow frame durations or add the Scene-1 narration
   pauses) without changing content.
-- No voice track (headless environment has no TTS); demo-script.md contains timed narration lines
+- Voice is synthesized (edge-tts en-US-GuyNeural); a human-recorded voice-over can replace it using the same narration lines and scene timings in demo-script.md.md contains timed narration lines
   to record over the video if desired.
 - Browser portion recorded via local Playwright/Chromium (not ScreenCLI AI recording — blocked on
   credentials; see screencli-recording-report.md, which includes ready-to-run ScreenCLI commands).
