@@ -33,6 +33,12 @@ _BADGES = {
 
 _CHECK = {"y": ("yes", "green"), "n": ("no", "dim"), "?": ("?", "dim")}
 
+_VERIFICATION_SHORT = {
+    "signed_hotkey_echo": "hotkey-echo",
+    "http_observation": "observed",
+    "error": "error",
+}
+
 
 def esc(v) -> str:
     """Escape an untrusted value for Rich markup; render missing values as '-'."""
@@ -51,6 +57,11 @@ def yn(flag: bool | None) -> str:
         return "[dim]?[/dim]"
     text, style = _CHECK["y" if flag else "n"]
     return f"[{style}]{text}[/{style}]"
+
+
+def verification_short(value: str) -> str:
+    """Short table label for a verification value; exports keep the full string."""
+    return _VERIFICATION_SHORT.get(value, value)
 
 
 # --- structure primitives -----------------------------------------------------

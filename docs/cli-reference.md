@@ -13,7 +13,7 @@ All commands are shown with their current `--help` output checked against the in
 ## Core commands
 
 ### `gammadesk doctor [--offline]`
-Checks Python version, SDK import and pin, state directory writability, discovered wallets and the financial gate state. With connectivity (the default) it also prints the current block. Exits non-zero if a critical check fails.
+Checks Python version, SDK import and pin, state directory writability, discovered wallets and the financial gate state, grouped under Environment, SDK, Wallet and Network. With connectivity (the default) it also prints the current block. Exits non-zero if a critical check fails.
 
 ### `gammadesk network`
 Prints the configured network, current block, the TAO/USD oracle values and what the local cache holds (snapshot time, block, service count).

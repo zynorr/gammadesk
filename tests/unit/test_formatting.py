@@ -20,6 +20,7 @@ from gammadesk.cli.formatting import (
     services_table,
     simple_table,
     text_block,
+    verification_short,
 )
 from gammadesk.gamma.models import PlanPreview
 from gammadesk.registry.models import NormalizedService
@@ -119,3 +120,18 @@ def test_plain_capture_has_no_ansi_codes():
     with console.capture() as cap:
         headline("X", "[green]ok[/green]")
     assert "[" not in cap.get()
+
+
+def test_verification_short_labels():
+    assert verification_short("signed_hotkey_echo") == "hotkey-echo"
+    assert verification_short("http_observation") == "observed"
+    assert verification_short("legacy_value") == "legacy_value"
+
+
+def test_kv_block_folds_long_value_at_narrow_width(monkeypatch):
+    monkeypatch.setattr(console, "width", 50)
+    with console.capture() as cap:
+        kv_block([("key", "y" * 90)])
+    out = cap.get()
+    assert out.count("y") >= 90  # folded, not truncated
+    assert "[" not in out

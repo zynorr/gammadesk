@@ -5,12 +5,11 @@ from __future__ import annotations
 import sys
 
 import typer
-from rich import box
 from rich.table import Table
 
 from gammadesk import PINNED_SDK_VERSION, config
 from gammadesk.cli.common import handle_errors
-from gammadesk.cli.formatting import console, kv_block
+from gammadesk.cli.formatting import console, esc, heading, kv_block
 from gammadesk.utils.errors import NetworkError
 from gammadesk.wallet import manager as wallet_manager
 from gammadesk.wallet.safety import financial_execution_enabled
@@ -21,10 +20,10 @@ def register(app: typer.Typer) -> None:
     @handle_errors
     def doctor(offline: bool = typer.Option(False, "--offline", help="Skip network checks.")) -> None:
         """Check environment, SDK pin, state dirs, wallet and network."""
-        rows: list[tuple[str, bool, str]] = []
+        results: list[tuple[str, str, bool, str]] = []
 
         py_ok = sys.version_info >= (3, 11)
-        rows.append(("python >= 3.11", py_ok, sys.version.split()[0]))
+        results.append(("Environment", "python >= 3.11", py_ok, sys.version.split()[0]))
 
         sdk_ok = False
         sdk_detail = "not importable"
@@ -35,8 +34,10 @@ def register(app: typer.Typer) -> None:
             sdk_detail = bt.__version__
         except Exception as exc:
             sdk_detail = type(exc).__name__
-        rows.append(("bittensor SDK import", sdk_ok, sdk_detail))
-        rows.append((f"SDK pinned == {PINNED_SDK_VERSION}", sdk_detail == PINNED_SDK_VERSION, sdk_detail))
+        results.append(("SDK", "bittensor SDK import", sdk_ok, sdk_detail))
+        results.append(
+            ("SDK", f"SDK pinned == {PINNED_SDK_VERSION}", sdk_detail == PINNED_SDK_VERSION, sdk_detail)
+        )
 
         home_ok = False
         detail = ""
@@ -47,17 +48,20 @@ def register(app: typer.Typer) -> None:
             home_ok = True
         except Exception as exc:
             detail = str(exc)[:60]
-        rows.append(("GAMMADESK_HOME writable", home_ok, detail or str(config.home_dir())))
+        results.append(
+            ("Environment", "GAMMADESK_HOME writable", home_ok, detail or str(config.home_dir()))
+        )
 
         wallets = wallet_manager.list_wallets()
         sel_w, sel_h = wallet_manager.get_selection()
         wdetail = f"{len(wallets)} wallet(s)"
         wdetail += f"; selected: {sel_w}/{sel_h}" if sel_w else "; none selected"
-        rows.append(("wallets discovered", True, wdetail))
+        results.append(("Wallet", "wallets discovered", True, wdetail))
 
         auth_enabled = financial_execution_enabled()
-        rows.append(
+        results.append(
             (
+                "Wallet",
                 "financial execution disabled by design",
                 not auth_enabled,
                 "authorization file PRESENT" if auth_enabled else "no authorization.json (expected)",
@@ -65,7 +69,7 @@ def register(app: typer.Typer) -> None:
         )
 
         if offline:
-            rows.append(("network reachable", True, "skipped (--offline)"))
+            results.append(("Network", "network reachable", True, "skipped (--offline)"))
         else:
             net_ok = False
             net_detail = ""
@@ -77,21 +81,29 @@ def register(app: typer.Typer) -> None:
                 net_ok = True
             except Exception as exc:
                 net_detail = f"{type(exc).__name__}: {str(exc)[:60]}"
-            rows.append(("network reachable", net_ok, net_detail))
+            results.append(("Network", "network reachable", net_ok, net_detail))
 
-        table = Table(box=box.SIMPLE_HEAVY, header_style="bold cyan", title="gammadesk doctor")
-        table.add_column("check")
-        table.add_column("result")
-        table.add_column("detail", style="dim")
-        for name, ok, det in rows:
-            table.add_row(name, "[green]OK[/green]" if ok else "[red]FAIL[/red]", det)
-        console.print(table)
+        console.print("[bold]gammadesk doctor[/bold]")
+        groups: list[str] = []
+        for group, _name, _ok, _det in results:
+            if group not in groups:
+                groups.append(group)
+        for group in groups:
+            console.print()
+            heading(group)
+            grid = Table.grid(padding=(0, 2))
+            grid.add_column(no_wrap=True)
+            grid.add_column(no_wrap=True)
+            grid.add_column(style="dim", overflow="fold")
+            for row_group, name, ok, det in results:
+                if row_group == group:
+                    grid.add_row(esc(name), "[green]OK[/green]" if ok else "[red]FAIL[/red]", esc(det))
+            console.print(grid)
 
         critical_names = {"python >= 3.11", "bittensor SDK import", "GAMMADESK_HOME writable"}
         if not offline:
             critical_names.add("network reachable")
-        critical = [r for r in rows if r[0] in critical_names]
-        if any(not ok for _, ok, _ in critical):
+        if any(not ok for _, name, ok, _ in results if name in critical_names):
             raise typer.Exit(code=1)
 
     @app.command()

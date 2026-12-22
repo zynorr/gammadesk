@@ -13,6 +13,7 @@ from gammadesk.cli.formatting import (
     kv_block,
     muted,
     simple_table,
+    verification_short,
 )
 from gammadesk.ledger.recorder import LedgerRecorder
 from gammadesk.services.registry import (
@@ -141,7 +142,7 @@ def register(app: typer.Typer) -> None:
                 r["netuid"],
                 r["service"],
                 r["http_status"] if r["http_status"] is not None else "-",
-                r["verification"],
+                verification_short(r["verification"]),
                 r["credited_usd"] or "-",
                 r["used_usd"] or "-",
                 r["remaining_usd"] or "-",

@@ -7,7 +7,15 @@ from typing import Optional
 import typer
 
 from gammadesk.cli.common import handle_errors, print_json
-from gammadesk.cli.formatting import add_safe_row, console, esc, kv_block, muted, simple_table
+from gammadesk.cli.formatting import (
+    add_safe_row,
+    console,
+    esc,
+    kv_block,
+    muted,
+    simple_table,
+    verification_short,
+)
 from gammadesk.ledger.database import LedgerDB
 from gammadesk.ledger.export import export_json, export_requests_csv
 from gammadesk.ledger.reconciliation import reconcile
@@ -64,23 +72,31 @@ def register(app: typer.Typer) -> None:
             if not rows:
                 muted("Ledger is empty. Run `gammadesk balance desearch` to record a signed call.")
                 return
+            narrow = console.width < 95
+            columns = ["time", "service", "op", "http"]
+            if not narrow:
+                columns.append("ms")
+            columns += ["cost $", "payment", "verification"]
             t = simple_table(
                 f"Ledger - last {len(rows)} receipts (local; costs service-reported)",
-                ["time", "service", "op", "http", "ms", "cost $", "payment", "verification"],
-                fold=("service", "verification"),
+                columns,
+                fold=("service",),
             )
             for r in rows:
-                add_safe_row(
-                    t,
+                cells = [
                     (r["ts_utc"] or "")[5:19].replace("T", " "),
                     r["service"],
                     r["operation"],
                     r["http_status"] if r["http_status"] is not None else "-",
-                    r["latency_ms"] if r["latency_ms"] is not None else "-",
+                ]
+                if not narrow:
+                    cells.append(r["latency_ms"] if r["latency_ms"] is not None else "-")
+                cells += [
                     r["cost_usd_reported"] or "-",
                     r["payment_status"],
-                    r["verification"],
-                )
+                    verification_short(r["verification"]),
+                ]
+                add_safe_row(t, *cells)
             console.print(t)
             muted(
                 "Local receipts only, not per-request on-chain records; "

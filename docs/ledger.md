@@ -1,4 +1,4 @@
-﻿# Ledger and accounting
+# Ledger and accounting
 
 The ledger is a local SQLite database at `~/.gammadesk/ledger.db` (override with `GAMMADESK_HOME`). It records what GammaDesk did and what services reported. It does not, and cannot, record per-request on-chain payments.
 
@@ -17,6 +17,9 @@ Request ids are UUIDs and inserts are idempotent (`INSERT OR IGNORE` on the prim
 - `signed_hotkey_echo`: the service returned 200 and echoed the signing hotkey. This is the strongest request-level label available.
 - `http_observation`: a request was made and a response observed, without a hotkey match.
 - Other values appear in older rows if any were imported; treat them literally.
+
+CLI tables show short labels (`hotkey-echo`, `observed`); CSV and JSON exports keep the full
+values above.
 
 ## Cost semantics
 

@@ -64,7 +64,7 @@ def _emit_result(result, json_out: bool) -> None:
         print_json(_result_dict(result))
         return
     _panel(
-        "PAID CALL RESULT",
+        "Paid call result",
         [
             ("operation", result.operation),
             ("http", result.http_status),
@@ -117,7 +117,7 @@ def register(app: typer.Typer) -> None:
                 print_json({"dry_run": True, "preview": preview, "authorization_scope": scope})
                 return
             _panel(
-                "PAID CALL: DRY RUN, NOT SENT",
+                "Paid call - dry run (not sent)",
                 [
                     ("operation", "desearch.web_search"),
                     ("method", preview.get("method")),
@@ -163,7 +163,7 @@ def register(app: typer.Typer) -> None:
                 print_json({"dry_run": True, "preview": preview, "authorization_scope": scope})
                 return
             _panel(
-                "PAID CALL: DRY RUN, NOT SENT",
+                "Paid call - dry run (not sent)",
                 [
                     ("operation", "chutes.chat_completions"),
                     ("method", preview.get("method")),

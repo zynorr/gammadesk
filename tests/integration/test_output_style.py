@@ -78,3 +78,34 @@ def test_doctor_offline_is_plain_when_piped(gd_home):
     r = runner.invoke(app, ["doctor", "--offline"])
     assert r.exit_code == 0, r.output
     assert "[" not in r.output
+
+
+def test_doctor_groups_output_by_category(gd_home):
+    r = runner.invoke(app, ["doctor", "--offline"])
+    assert r.exit_code == 0, r.output
+    lines = [line.strip() for line in r.output.splitlines()]
+    for group in ("Environment", "SDK", "Wallet", "Network"):
+        assert lines.count(group) == 1  # one heading line per group
+    assert "gammadesk doctor" in r.output
+    assert "OK" in r.output
+
+
+def test_ledger_uses_short_verification_labels(gd_home):
+    from gammadesk.ledger.recorder import LedgerRecorder
+
+    rec = LedgerRecorder()
+    rec.record_http_call(
+        service="Desearch",
+        netuid=22,
+        operation="balance",
+        http_status=200,
+        latency_ms=12,
+        service_hotkey="5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP",
+        user_hotkey="5H1VuT9XA5skWY3giNqtgz9nRX2McvRc5e1mfMXP15ES9u5s",
+        verification="signed_hotkey_echo",
+        notes=None,
+    )
+    r = runner.invoke(app, ["ledger"])
+    assert r.exit_code == 0, r.output
+    assert "hotkey-echo" in r.output
+    assert "signed_hotkey_echo" not in r.output
