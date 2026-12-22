@@ -7,7 +7,7 @@ from typing import Optional
 import typer
 
 from gammadesk.cli.common import handle_errors, print_json
-from gammadesk.cli.formatting import add_safe_row, console, kv_panel, simple_table
+from gammadesk.cli.formatting import add_safe_row, console, esc, kv_block, muted, simple_table
 from gammadesk.ledger.database import LedgerDB
 from gammadesk.ledger.export import export_json, export_requests_csv
 from gammadesk.ledger.reconciliation import reconcile
@@ -41,22 +41,33 @@ def register(app: typer.Typer) -> None:
                 if json_out:
                     print_json(report)
                 else:
-                    console.print(kv_panel("reconciliation", [("services", len(report["services"])), ("warnings", len(report["warnings"])), ("chain funding events", report["chain_funding_events"])]))
+                    kv_block(
+                        [
+                            ("services", len(report["services"])),
+                            ("warnings", len(report["warnings"])),
+                            ("chain funding events", report["chain_funding_events"]),
+                        ],
+                        title="Reconciliation",
+                    )
                     for w in report["warnings"]:
-                        console.print(f"[yellow]warning[/yellow] {w['service']}: {w['issue']} — {w['detail']}")
+                        console.print(
+                            "[yellow]warning[/yellow] "
+                            + esc(f"{w['service']}: {w['issue']} - {w['detail']}")
+                        )
                     for n in report["notes"]:
-                        console.print(f"[dim]note: {n}[/dim]")
+                        muted(f"note: {n}")
                 return
             rows = db.requests(service=service, limit=limit)
             if json_out:
                 print_json(rows)
                 return
             if not rows:
-                console.print("[dim]ledger is empty — run `gammadesk balance desearch` to record a real signed call.[/dim]")
+                muted("Ledger is empty. Run `gammadesk balance desearch` to record a signed call.")
                 return
             t = simple_table(
-                f"ledger — last {len(rows)} request receipts (local; costs service-reported)",
+                f"Ledger - last {len(rows)} receipts (local; costs service-reported)",
                 ["time", "service", "op", "http", "ms", "cost $", "payment", "verification"],
+                fold=("service", "verification"),
             )
             for r in rows:
                 add_safe_row(
@@ -71,8 +82,9 @@ def register(app: typer.Typer) -> None:
                     r["verification"],
                 )
             console.print(t)
-            console.print(
-                "[dim]local receipts only — NOT per-request on-chain records; chain gamma_spent is an aggregate counter.[/dim]"
+            muted(
+                "Local receipts only, not per-request on-chain records; "
+                "chain gamma_spent is an aggregate counter."
             )
         finally:
             db.close()

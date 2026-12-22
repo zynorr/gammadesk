@@ -100,4 +100,4 @@ gammadesk show 22
 gammadesk show desearch --json
 ```
 
-`show` prints the manifest URL, on-chain service hotkey, publisher match, endpoints, payments block and quick commands. The JSON form carries the full normalised record, including every raw endpoint and payment descriptor.
+`show` prints the manifest URL, on-chain service hotkey, publisher match, endpoints, payments block and next commands. The JSON form carries the full normalised record, including every raw endpoint and payment descriptor.

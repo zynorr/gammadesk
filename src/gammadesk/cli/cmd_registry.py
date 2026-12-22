@@ -8,10 +8,15 @@ from gammadesk import config
 from gammadesk.cli.common import cached_services_or_fail, get_cache, handle_errors, print_json
 from gammadesk.cli.formatting import (
     add_safe_row,
+    badge,
     console,
-    kv_panel,
+    heading,
+    headline,
+    kv_block,
+    muted,
     services_table,
     simple_table,
+    text_block,
     verification_counts,
 )
 from gammadesk.utils.errors import ValidationError
@@ -39,7 +44,7 @@ def register(app: typer.Typer) -> None:
                 progress=lambda m: status.update(m),
             )
         for note in result.notes:
-            console.print(f"[dim]· {note}[/dim]")
+            muted(note)
         if json_out:
             print_json(
                 {
@@ -54,7 +59,7 @@ def register(app: typer.Typer) -> None:
         console.print(services_table(result.normalized))
         counts = verification_counts(result.normalized)
         summary = "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))
-        console.print(f"[dim]{summary}[/dim]")
+        muted(summary)
 
     app.command("discover")(_discover_cmd)
 
@@ -68,7 +73,7 @@ def register(app: typer.Typer) -> None:
             print_json([s.model_dump(mode="json") for s in services])
             return
         if snap:
-            console.print(f"[dim]cached snapshot from {snap.scanned_at} (block {snap.block}) — NOT live[/dim]")
+            muted(f"cached snapshot from {snap.scanned_at} (block {snap.block}) - NOT live")
         console.print(services_table(services))
 
     @app.command("show")
@@ -89,51 +94,58 @@ def register(app: typer.Typer) -> None:
             print_json(svc.model_dump(mode="json"))
             return
         def _plain(flag) -> str:
-            # kv_panel escapes values, so pass plain text (not Rich markup like yn()).
+            # values are escaped by the formatter, so pass plain text (not Rich markup)
             if flag is None:
                 return "?"
             return "yes" if flag else "no"
 
-        console.print(
-            kv_panel(
-                f"{svc.display_name} — SN{svc.netuid}",
-                [
-                    ("subnet name", svc.subnet_name),
-                    ("service name", svc.service_name),
-                    ("category", svc.category),
-                    ("service hotkey", svc.service_hotkey),
-                    ("manifest url", svc.manifest_url),
-                    ("publisher on-chain match", _plain(svc.publisher_onchain_match)),
-                    ("verification", svc.verification),
-                    ("gamma", _plain(svc.gamma)),
-                    ("btauth", _plain(svc.btauth)),
-                    ("balance url", svc.balance_url),
-                    ("pricing url", svc.pricing_url),
-                    ("docs url", svc.docs_url),
-                    ("last checked", svc.last_checked),
-                    ("description", svc.description),
-                ],
-            )
+        headline(svc.display_name, f"[cyan]SN{svc.netuid}[/cyan]", badge(svc.verification))
+        kv_block(
+            [
+                ("subnet name", svc.subnet_name),
+                ("service name", svc.service_name),
+                ("category", svc.category),
+                ("service hotkey", svc.service_hotkey),
+                ("manifest url", svc.manifest_url),
+                ("publisher on-chain match", _plain(svc.publisher_onchain_match)),
+                ("last checked", svc.last_checked),
+            ],
+            title="Identity",
         )
+        kv_block(
+            [
+                ("gamma", _plain(svc.gamma)),
+                ("btauth/1", _plain(svc.btauth)),
+                ("balance url", svc.balance_url),
+                ("pricing url", svc.pricing_url),
+                ("docs url", svc.docs_url),
+            ],
+            title="Payments and authentication",
+        )
+        if svc.description:
+            text_block("Description", svc.description)
         if svc.endpoints:
-            t = simple_table("endpoints", ["type", "name", "endpoint", "spec/models/pricing"])
+            t = simple_table(
+                "Endpoints",
+                ["type", "name", "endpoint", "spec/models/pricing"],
+                fold=("endpoint", "spec/models/pricing"),
+            )
             for e in svc.endpoints:
                 extra = " ".join(x for x in [e.spec, e.models, e.pricing] if x)
                 add_safe_row(t, e.type, e.name, e.endpoint, extra)
+            console.print()
             console.print(t)
         if svc.payments:
-            p = simple_table("payments", ["type", "signature", "balance", "terms"])
+            p = simple_table("Payments", ["type", "signature", "balance", "terms"], fold=("balance",))
             for x in svc.payments:
                 add_safe_row(p, x.type, x.signature, x.balance, x.terms)
+            console.print()
             console.print(p)
-        console.print(
-            kv_panel(
-                "quick commands",
-                [
-                    ("balance", f"gammadesk balance {svc.netuid}"),
-                    ("pricing", f"gammadesk show {svc.netuid} --json"),
-                    ("models", f"gammadesk models {svc.netuid}"),
-                ],
-                border="dim",
-            )
-        )
+        console.print()
+        heading("Next commands")
+        for line in (
+            f"gammadesk balance {svc.netuid}",
+            f"gammadesk show {svc.netuid} --json",
+            f"gammadesk models {svc.netuid}",
+        ):
+            console.print(f"  [cyan]{line}[/cyan]")

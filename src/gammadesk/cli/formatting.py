@@ -1,9 +1,10 @@
 """Rich terminal formatting for GammaDesk.
 
-Manifest-derived and service-derived strings are untrusted: every dynamic value
-is escaped (`rich.markup.escape`) before being placed into markup strings or
-table cells, so a hostile manifest can neither inject terminal styling nor
-crash the CLI with a Rich markup error.
+One small presentation kit used by every command: a headline, titled key/value
+blocks, tables with badges, muted footnotes and the dry-run plan panel.
+Manifest- and service-derived strings are untrusted: every dynamic value goes
+through ``rich.markup.escape`` before it enters markup or a table cell, so a
+hostile manifest can neither inject terminal styling nor crash the CLI.
 """
 
 from __future__ import annotations
@@ -13,7 +14,6 @@ from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
-from rich.text import Text
 
 console = Console(highlight=False)
 #: Human-readable diagnostics that must not pollute machine-readable stdout.
@@ -53,32 +53,77 @@ def yn(flag: bool | None) -> str:
     return f"[{style}]{text}[/{style}]"
 
 
-def services_table(services: list) -> Table:
+# --- structure primitives -----------------------------------------------------
+
+def headline(name: str, *parts: str) -> None:
+    """Result headline: bold name followed by pre-rendered tags or badges."""
+    line = f"[bold]{escape(str(name))}[/bold]"
+    for part in parts:
+        if part:
+            line += f"  {part}"
+    console.print(line)
+
+
+def heading(text: str) -> None:
+    console.print(f"[bold cyan]{escape(str(text))}[/bold cyan]")
+
+
+def muted(text: object) -> None:
+    console.print(f"[dim]{esc(text)}[/dim]")
+
+
+def kv_block(pairs: list[tuple[str, object]], *, title: str | None = None) -> None:
+    """Aligned key/value rows. A titled block is preceded by a blank line and heading."""
+    if title is not None:
+        console.print()
+        heading(title)
+    grid = Table.grid(padding=(0, 2))
+    grid.add_column(style="bold", no_wrap=True)
+    grid.add_column(overflow="fold")
+    for key, value in pairs:
+        grid.add_row(escape(str(key)), esc(value))
+    console.print(grid)
+
+
+def text_block(title: str, text: object) -> None:
+    console.print()
+    heading(title)
+    console.print(esc(text))
+
+
+# --- tables --------------------------------------------------------------------
+
+_NARROW_WIDTH = 90
+
+
+def services_table(services: list, *, width: int | None = None) -> Table:
+    """Services table; drops secondary columns and folds names on narrow terminals."""
+    narrow = (width or console.width) < _NARROW_WIDTH
     t = Table(
-        title=f"Bittensor paid services — {len(services)} from on-chain registry (cached catalog)",
+        title=f"Paid services ({len(services)})",
         box=box.SIMPLE_HEAVY,
         header_style="bold cyan",
         pad_edge=False,
     )
-    t.add_column("SN", justify="right", style="bold")
-    t.add_column("Service")
-    t.add_column("Category", style="dim")
-    t.add_column("Manifest", justify="left")
-    t.add_column("gamma", justify="center")
-    t.add_column("btauth", justify="center")
-    t.add_column("balance", justify="center")
-    t.add_column("checked", style="dim")
+    t.add_column("SN", justify="right", style="bold", no_wrap=True)
+    t.add_column("Service", overflow="fold")
+    if not narrow:
+        t.add_column("Category", style="dim", overflow="fold")
+    t.add_column("Manifest", justify="left", no_wrap=True)
+    t.add_column("gamma", justify="center", no_wrap=True)
+    t.add_column("btauth", justify="center", no_wrap=True)
+    if not narrow:
+        t.add_column("balance", justify="center", no_wrap=True)
+        t.add_column("checked", style="dim", no_wrap=True)
     for s in services:
-        t.add_row(
-            str(s.netuid),
-            esc(s.display_name),
-            esc(s.category),
-            badge(s.verification),
-            yn(s.gamma),
-            yn(s.btauth),
-            yn(bool(s.balance_url)),
-            esc((s.last_checked or "")[5:16].replace("T", " ")),
-        )
+        row = [str(s.netuid), esc(s.display_name)]
+        if not narrow:
+            row.append(esc(s.category))
+        row += [badge(s.verification), yn(s.gamma), yn(s.btauth)]
+        if not narrow:
+            row.append(yn(bool(s.balance_url)))
+            row.append(esc((s.last_checked or "")[5:16].replace("T", " ")))
+        t.add_row(*row)
     return t
 
 
@@ -89,18 +134,11 @@ def verification_counts(services: list) -> dict:
     return out
 
 
-def kv_panel(title: str, pairs: list[tuple[str, object]], *, border: str = "cyan") -> Panel:
-    lines = []
-    for k, v in pairs:
-        lines.append(Text.from_markup(f"[bold]{escape(str(k))}:[/bold] {esc(v)}"))
-    body = Text("\n").join(lines) if lines else Text("(empty)")
-    return Panel(body, title=title, title_align="left", border_style=border, box=box.ROUNDED)
-
-
-def simple_table(title: str, columns: list[str]) -> Table:
+def simple_table(title: str, columns: list[str], *, fold: tuple[str, ...] = ()) -> Table:
+    """Plain table; columns named in ``fold`` wrap long values instead of truncating."""
     t = Table(title=title, box=box.SIMPLE_HEAVY, header_style="bold cyan")
     for c in columns:
-        t.add_column(c)
+        t.add_column(c, overflow="fold" if c in fold else "ellipsis")
     return t
 
 
@@ -109,9 +147,11 @@ def add_safe_row(table: Table, *cells) -> None:
     table.add_row(*[esc(c) for c in cells])
 
 
+# --- financial preview -----------------------------------------------------------
+
 def plan_panel(preview) -> Panel:
     lines = [
-        f"[bold]op:[/bold] {esc(preview.op)}",
+        f"[bold]operation:[/bold] {esc(preview.op)}",
         f"[bold]summary:[/bold] {esc(preview.summary)}",
         f"[bold]network:[/bold] {esc(preview.network)}",
         f"[bold]signer:[/bold] {esc(preview.signer)} ({esc(preview.signer_address)})",
@@ -119,9 +159,9 @@ def plan_panel(preview) -> Panel:
         f"[bold]status:[/bold] [bold yellow]{esc(preview.status)}[/bold yellow]",
     ]
     for e in preview.effects:
-        lines.append(f"  [cyan]effect[/cyan] {esc(e)}")
+        lines.append(f"  [cyan]effect[/cyan]    {esc(e)}")
     for w in preview.warnings:
-        lines.append(f"  [yellow]warning[/yellow] {esc(w)}")
+        lines.append(f"  [yellow]warning[/yellow]   {esc(w)}")
     for v in preview.violations:
         lines.append(f"  [red]violation[/red] {esc(v)}")
     lines.append(f"[bold]plan ok:[/bold] {'yes' if preview.ok else 'no'}")
@@ -134,7 +174,8 @@ def plan_panel(preview) -> Panel:
         lines.append("[dim]policy: " + esc(preview.policy.get("note", "")) + "[/dim]")
     return Panel(
         "\n".join(lines),
-        title="TRANSACTION PLAN — DRY RUN — NO TRANSACTION BROADCAST",
+        title="Transaction plan (dry run - not broadcast)",
+        title_align="left",
         border_style="yellow",
         box=box.ROUNDED,
     )

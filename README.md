@@ -81,7 +81,7 @@ gammadesk wallet list          # local wallets (names only)
 gammadesk wallet select <wallet> --hotkey <hotkey>
 gammadesk discover             # registry scan plus manifest fetch (35-60 s the first time)
 gammadesk services             # cached catalog, works offline afterwards
-gammadesk show desearch        # manifest, endpoints, payments, quick commands
+gammadesk show desearch        # manifest, endpoints, payments, next commands
 gammadesk balance desearch     # signed btauth/1 balance request
 gammadesk balances             # all 24 verified services in one table
 gammadesk ledger               # local receipts with verification levels

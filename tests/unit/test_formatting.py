@@ -1,18 +1,25 @@
-"""CLI formatting must escape untrusted manifest-derived strings (Rich markup).
+"""Presentation kit: escaping, headings, key/value blocks, tables, plan panel.
 
-A hostile manifest containing "[red]" or an unbalanced "[" must render
-literally and must not raise a Rich MarkupError or restyle terminal output.
+Untrusted manifest/service strings must render literally, nothing may raise a
+Rich MarkupError, and tables must survive narrow widths without ANSI leaks.
 """
 
 from __future__ import annotations
 
+import io
+
+from rich.console import Console
+
 from gammadesk.cli.formatting import (
     add_safe_row,
     console,
-    kv_panel,
+    headline,
+    kv_block,
+    muted,
     plan_panel,
     services_table,
     simple_table,
+    text_block,
 )
 from gammadesk.gamma.models import PlanPreview
 from gammadesk.registry.models import NormalizedService
@@ -43,11 +50,32 @@ def _capture(renderable) -> str:
 def test_services_table_renders_hostile_names_literally():
     out = _capture(services_table([_evil_service()]))
     assert "evil" in out  # rendered; no MarkupError raised
+    assert "Paid services (1)" in out
 
 
-def test_kv_panel_escapes_values():
-    out = _capture(kv_panel("t", [("k", "[bold]x[/bold] ["), ("empty", None)]))
-    assert "[bold]x[/bold]" in out  # literal brackets preserved, not interpreted
+def test_kv_block_escapes_keys_values_and_title():
+    with console.capture() as cap:
+        kv_block([("k", "[bold]x[/bold] ["), ("empty", None)], title="T [dim]x")
+    out = cap.get()
+    assert "[bold]x[/bold]" in out
+    assert "T [dim]x" in out
+    assert "-" in out
+
+
+def test_headline_escapes_the_name():
+    with console.capture() as cap:
+        headline("[red]evil[/red]", "[green]ok[/green]")
+    out = cap.get()
+    assert "[red]evil[/red]" in out  # name rendered literally
+
+
+def test_muted_and_text_block_escape_untrusted_text():
+    with console.capture() as cap:
+        muted("a [b] c")
+        text_block("D", "[red]x[/red]")
+    out = cap.get()
+    assert "a [b] c" in out
+    assert "[red]x[/red]" in out
 
 
 def test_add_safe_row_escapes_cells():
@@ -72,3 +100,22 @@ def test_plan_panel_escapes_untrusted_args_and_effects():
     )
     out = _capture(plan_panel(preview))
     assert "mint" in out and "effect" in out  # rendered without MarkupError
+
+
+def test_tables_render_at_narrow_width_without_ansi():
+    buf = io.StringIO()
+    narrow = Console(width=50, file=buf)
+    svc = _evil_service()
+    svc.service_name = "x" * 120
+    narrow.print(services_table([svc], width=50))
+    narrow.print(simple_table("T", ["a", "b"]))
+    out = buf.getvalue()
+    assert out.count("x") >= 100  # long name folded, not truncated
+    assert "…" not in out
+    assert "[" not in out  # non-terminal output carries no ANSI escapes
+
+
+def test_plain_capture_has_no_ansi_codes():
+    with console.capture() as cap:
+        headline("X", "[green]ok[/green]")
+    assert "[" not in cap.get()

@@ -8,7 +8,7 @@ import typer
 
 from gammadesk import config
 from gammadesk.cli.common import get_cache, handle_errors, print_json, selected_wallet_or_fail
-from gammadesk.cli.formatting import console, kv_panel
+from gammadesk.cli.formatting import headline, kv_block, muted
 from gammadesk.gamma.quotes import quote_mint
 from gammadesk.gamma.reader import open_subtensor, read_spent
 from gammadesk.utils.errors import ValidationError
@@ -44,17 +44,18 @@ def register(gamma_app: typer.Typer) -> None:
                 {"netuid": netuid, "service_hotkey": hotkey_, "hotkey": info["hotkey_ss58"], "gamma_spent": val}
             )
             return
-        console.print(
-            kv_panel(
-                "gamma spent (aggregate counter — NOT per request)",
-                [
-                    ("netuid", netuid),
-                    ("service", svc.display_name),
-                    ("service hotkey", hotkey_),
-                    ("hotkey", info["hotkey_ss58"]),
-                    ("gamma_spent", val),
-                ],
-            )
+        headline(
+            "Gamma spent",
+            f"[cyan]SN{netuid}[/cyan]",
+            "[yellow]aggregate counter, not per request[/yellow]",
+        )
+        kv_block(
+            [
+                ("service", svc.display_name),
+                ("service hotkey", hotkey_),
+                ("hotkey", info["hotkey_ss58"]),
+                ("gamma_spent", val),
+            ]
         )
 
     @gamma_app.command("quote")
@@ -72,20 +73,17 @@ def register(gamma_app: typer.Typer) -> None:
         if json_out:
             print_json(q.model_dump(mode="json"))
             return
-        console.print(
-            kv_panel(
-                "gamma mint quote (read-only)",
-                [
-                    ("network", q.network),
-                    ("netuid", q.netuid),
-                    ("amount_tao", q.amount_tao),
-                    ("expected gamma", q.gamma),
-                    ("gamma USD value", q.gamma_usd_estimate),
-                    ("alpha burned", q.alpha_burned),
-                    ("tao value", q.tao_value),
-                    ("quoted_at", q.quoted_at),
-                    ("block", q.block),
-                ],
-            )
+        headline("Mint quote", f"[cyan]SN{netuid}[/cyan]", "[dim]read-only[/dim]")
+        kv_block(
+            [
+                ("network", q.network),
+                ("amount TAO", q.amount_tao),
+                ("expected gamma", q.gamma),
+                ("gamma USD value", q.gamma_usd_estimate),
+                ("alpha burned", q.alpha_burned),
+                ("tao value", q.tao_value),
+                ("quoted at", q.quoted_at),
+                ("block", q.block),
+            ]
         )
-        console.print("[dim]quote only — no transaction was created or broadcast[/dim]")
+        muted("Quote only. No transaction was created or broadcast.")

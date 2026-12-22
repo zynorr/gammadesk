@@ -32,7 +32,7 @@ First live run takes roughly 35 to 60 seconds. Output is a table (SN, service, c
 Prints the cached catalog with no network access. Errors if no cache exists yet.
 
 ### `gammadesk show <netuid|name> [--json]`
-Resolves a NetUID or a name substring against the cached catalog and prints identity, endpoints, payments, publisher match and quick commands. Example: `gammadesk show desearch`, `gammadesk show 22`.
+Resolves a NetUID or a name substring against the cached catalog and prints identity, endpoints, payments, publisher match and next commands. Example: `gammadesk show desearch`, `gammadesk show 22`.
 
 ### `gammadesk balance <service> [--json]`
 Makes a signed btauth/1 balance request to the service and prints the result: hotkey, credited/used/remaining USD, HTTP status, latency and the verification label (`signed_hotkey_echo` when the service echoed the signing hotkey). Records a receipt and a balance snapshot in the ledger. Free, read-only.

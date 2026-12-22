@@ -71,7 +71,7 @@ gammadesk show desearch
 gammadesk show 64 --json
 ```
 
-`show` prints the on-chain service hotkey, the manifest URL, whether the manifest publisher field matches the on-chain hotkey, the endpoints, the payments block and a few quick commands.
+`show` prints the on-chain service hotkey, the manifest URL, whether the manifest publisher field matches the on-chain hotkey, the endpoints, the payments block and a few next commands.
 
 ## First signed request (free)
 

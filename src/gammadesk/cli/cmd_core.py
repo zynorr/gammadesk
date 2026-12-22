@@ -10,7 +10,7 @@ from rich.table import Table
 
 from gammadesk import PINNED_SDK_VERSION, config
 from gammadesk.cli.common import handle_errors
-from gammadesk.cli.formatting import console, kv_panel
+from gammadesk.cli.formatting import console, kv_block
 from gammadesk.utils.errors import NetworkError
 from gammadesk.wallet import manager as wallet_manager
 from gammadesk.wallet.safety import financial_execution_enabled
@@ -127,5 +127,5 @@ def register(app: typer.Typer) -> None:
                 ("cached subnets", snap.subnet_count),
             ]
         else:
-            pairs.append(("cached snapshot", "none — run `gammadesk discover`"))
-        console.print(kv_panel("network", pairs))
+            pairs.append(("cached snapshot", "none - run `gammadesk discover`"))
+        kv_block(pairs, title="Network")

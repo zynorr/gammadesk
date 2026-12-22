@@ -5,7 +5,15 @@ from __future__ import annotations
 import typer
 
 from gammadesk.cli.common import get_cache, handle_errors, print_json, selected_wallet_or_fail
-from gammadesk.cli.formatting import add_safe_row, console, kv_panel, simple_table
+from gammadesk.cli.formatting import (
+    add_safe_row,
+    badge,
+    console,
+    headline,
+    kv_block,
+    muted,
+    simple_table,
+)
 from gammadesk.ledger.recorder import LedgerRecorder
 from gammadesk.services.registry import (
     build_adapter,
@@ -49,22 +57,20 @@ def register(app: typer.Typer) -> None:
                 }
             )
             return
-        console.print(
-            kv_panel(
-                f"balance — {res.service} (SN{res.netuid})",
-                [
-                    ("hotkey", res.hotkey),
-                    ("credited_usd", res.credited_usd),
-                    ("used_usd", res.used_usd),
-                    ("remaining_usd", res.remaining_usd),
-                    ("http", res.http_status),
-                    ("latency_ms", res.latency_ms),
-                    ("verification", res.verification),
-                ],
-            )
+        headline(res.service, f"[cyan]SN{res.netuid}[/cyan]", badge(res.verification))
+        kv_block(
+            [
+                ("hotkey", res.hotkey),
+                ("credited USD", res.credited_usd),
+                ("used USD", res.used_usd),
+                ("remaining USD", res.remaining_usd),
+                ("http status", res.http_status),
+                ("latency ms", res.latency_ms),
+            ]
         )
-        console.print(
-            "[dim]balance is service-reported; the chain stores funding events (gamma deposits/spends), not request-level charges.[/dim]"
+        muted(
+            "Balance is service-reported; the chain stores funding events (gamma deposits/spends), "
+            "not request-level charges."
         )
 
     @app.command()
@@ -125,8 +131,9 @@ def register(app: typer.Typer) -> None:
                 rows.append(check(svc))
 
         t = simple_table(
-            f"balances: signed btauth/1, {len(rows)} services (service-reported, USD)",
+            f"Balances ({len(rows)} services, signed btauth/1, service-reported USD)",
             ["SN", "service", "http", "verification", "credited $", "used $", "remaining $", "note"],
+            fold=("service", "note"),
         )
         for r in rows:
             add_safe_row(
@@ -147,9 +154,9 @@ def register(app: typer.Typer) -> None:
                 f"[yellow]{len(failed)} of {len(rows)} failed[/yellow] (see note column); "
                 "run `gammadesk balance <service>` for a single strict check."
             )
-        console.print(
-            "[dim]balances are service-reported; the chain stores funding events "
-            "(gamma deposits/spends), not request-level charges.[/dim]"
+        muted(
+            "Balances are service-reported; the chain stores funding events (gamma deposits/spends), "
+            "not request-level charges."
         )
 
     @app.command()
@@ -182,7 +189,7 @@ def register(app: typer.Typer) -> None:
             return
         has_prices = any("input_usd_per_mtok" in r for r in rows)
         cols = ["model"] + (["input $/Mtok", "output $/Mtok"] if has_prices else ["owner"])
-        t = simple_table(f"models — {adapter.ref.display_name} (SN{adapter.netuid})", cols)
+        t = simple_table(f"{adapter.ref.display_name} models (SN{adapter.netuid})", cols, fold=("model",))
         for r in rows[:limit]:
             if has_prices:
                 add_safe_row(t, r.get("id"), r.get("input_usd_per_mtok"), r.get("output_usd_per_mtok"))
@@ -190,4 +197,4 @@ def register(app: typer.Typer) -> None:
                 add_safe_row(t, r.get("id"), r.get("owned_by") or "-")
         console.print(t)
         if len(rows) > limit:
-            console.print(f"[dim]... {len(rows) - limit} more (use --limit)[/dim]")
+            muted(f"... {len(rows) - limit} more (use --limit)")

@@ -7,7 +7,7 @@ from rich import box
 from rich.table import Table
 
 from gammadesk.cli.common import handle_errors, print_json
-from gammadesk.cli.formatting import console, kv_panel
+from gammadesk.cli.formatting import console, headline, kv_block
 from gammadesk.wallet import manager as wallet_manager
 from gammadesk.wallet.identity import load_wallet, public_identity
 
@@ -53,14 +53,12 @@ def register_wallet(wallet_app: typer.Typer) -> None:
         wallet_manager.set_selection(wallet, hotkey)
         w = load_wallet(wallet, hotkey)
         info = public_identity(w)
-        console.print(
-            kv_panel(
-                "wallet selected",
-                [
-                    ("wallet", info["wallet"]),
-                    ("hotkey", info["hotkey"]),
-                    ("hotkey ss58", info["hotkey_ss58"]),
-                    ("coldkey ss58", info["coldkey_ss58"]),
-                ],
-            )
+        headline("Wallet selected", "[green]signing identity loaded[/green]")
+        kv_block(
+            [
+                ("wallet", info["wallet"]),
+                ("hotkey", info["hotkey"]),
+                ("hotkey ss58", info["hotkey_ss58"]),
+                ("coldkey ss58", info["coldkey_ss58"]),
+            ]
         )

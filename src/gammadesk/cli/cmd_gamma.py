@@ -8,7 +8,7 @@ import typer
 
 from gammadesk import config
 from gammadesk.cli.common import handle_errors, print_json, selected_wallet_or_fail
-from gammadesk.cli.formatting import console, kv_panel
+from gammadesk.cli.formatting import kv_block
 from gammadesk.gamma.reader import (
     open_subtensor,
     read_balances,
@@ -71,16 +71,14 @@ def register(gamma_app: typer.Typer) -> None:
             ("coldkey gamma balances", ", ".join(balances) if balances else "none"),
             ("coldkey gamma deposits", ", ".join(deposits) if deposits else "none"),
         ]
-        console.print(kv_panel("gamma state (read-only)", pairs))
+        kv_block(pairs, title="Gamma state (read-only)")
         if subnet:
-            console.print(
-                kv_panel(
-                    f"subnet {subnet['netuid']}",
-                    [
-                        ("gamma_enabled", subnet["gamma_enabled"]),
-                        ("deposit at hotkey", subnet["deposit"]),
-                    ],
-                )
+            kv_block(
+                [
+                    ("gamma_enabled", subnet["gamma_enabled"]),
+                    ("deposit at hotkey", subnet["deposit"]),
+                ],
+                title=f"Subnet {subnet['netuid']}",
             )
 
     @gamma_app.command("deposits")
@@ -96,12 +94,10 @@ def register(gamma_app: typer.Typer) -> None:
         if json_out:
             print_json({"deposits": deposits})
             return
-        console.print(
-            kv_panel(
-                "gamma deposits",
-                [
-                    ("coldkey ss58", info["coldkey_ss58"]),
-                    ("deposits", ", ".join(deposits) if deposits else "none"),
-                ],
-            )
+        kv_block(
+            [
+                ("coldkey ss58", info["coldkey_ss58"]),
+                ("deposits", ", ".join(deposits) if deposits else "none"),
+            ],
+            title="Gamma deposits",
         )
