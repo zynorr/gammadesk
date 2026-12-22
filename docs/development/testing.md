@@ -1,4 +1,4 @@
-﻿# Testing
+# Testing
 
 Four suites, one marker per suite, plus a financial marker that is never active by default.
 
@@ -13,9 +13,9 @@ Four suites, one marker per suite, plus a financial marker that is never active 
 Commands:
 
 ```bash
-pytest -m "not live"                     # offline suite (~92 tests)
-RUN_LIVE=1 pytest -m live -v             # 13 live tests at last run
-pytest --cov=gammadesk -m "not live"     # coverage (64 percent at last audit)
+pytest -m "not live"                     # offline suite
+RUN_LIVE=1 pytest -m live -v             # read-only live suite
+pytest --cov=gammadesk -m "not live"     # coverage
 ```
 
 ## What the offline suite asserts
@@ -36,7 +36,10 @@ Mainnet reads (subnets, services registry, gamma storage), manifest fetch throug
 
 ## Mutation checks
 
-The Phase 3.6 audit ran targeted mutations: removing the receiver check in the signer, letting the executor ignore the gate, skipping private-IP rejection, dropping the ledger uniqueness constraint. Each mutation made the relevant test fail, which is the point of those tests.
+When you change a security check, confirm its tests fail with the protection removed:
+drop the receiver check in the signer, ignore the gate in the executor, skip private-IP
+rejection or remove the ledger uniqueness constraint. Each of those mutations should make
+the relevant test fail.
 
 ## Adding a regression test
 

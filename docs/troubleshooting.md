@@ -1,4 +1,4 @@
-﻿# Troubleshooting
+# Troubleshooting
 
 Known failure modes and what to do about them. Error panels include a remediation line; exit codes are listed in [cli-reference.md](cli-reference.md).
 
@@ -34,7 +34,7 @@ Known failure modes and what to do about them. Error panels include a remediatio
 
 **Balance returns 429.** Hippius rate-limits brand-new hotkeys (seen as `new_account_limit` during testing). Use a hotkey the service has already seen, or retry later.
 
-**Hippius is slow.** Its balance endpoint took around three seconds during audits. That is the service.
+**Hippius is slow.** Its balance endpoint took around three seconds during testing. That is the service.
 
 ## Gamma planning
 
