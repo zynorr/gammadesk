@@ -16,7 +16,7 @@ import httpx
 from gammadesk.ledger.recorder import LedgerRecorder
 from gammadesk.net import PinnedIPTransport
 from gammadesk.registry.models import NormalizedService
-from gammadesk.registry.security import url_safety_issues
+from gammadesk.registry.security import USER_AGENT, url_safety_issues
 from gammadesk.utils.errors import (
     FinancialAuthorizationRequired,
     NetworkError,
@@ -26,8 +26,6 @@ from gammadesk.utils.errors import (
 )
 from gammadesk.utils.logging import logger
 from gammadesk.wallet.signer import signed_headers
-
-USER_AGENT = "gammadesk/0.1.0 (developer-cli)"
 
 
 def ensure_safe_service_url(url: str, *, purpose: str = "service endpoint") -> str:
@@ -65,6 +63,16 @@ def paid_operation_blocked(operation: str) -> FinancialAuthorizationRequired:
             "Run `gammadesk gamma quote` / `--dry-run` plans and see docs/gamma-payments.md."
         ),
     )
+
+
+def openai_model_rows(data: Any) -> list[dict]:
+    """Rows from an OpenAI-style {"data": [...]} payload; empty for any other shape."""
+    if not isinstance(data, dict):
+        return []
+    rows = data.get("data")
+    if not isinstance(rows, list):
+        return []
+    return [row for row in rows if isinstance(row, dict)]
 
 
 @dataclass
@@ -142,24 +150,21 @@ class BaseServiceAdapter:
                 path += ("&" if u.query else "?") + f"hotkey={hot}"
         return path
 
-    def _signed_get(
-        self, url: str, *, include_hotkey_query: bool, operation: str
-    ) -> tuple[int | None, Any, int | None]:
-        ensure_safe_service_url(url)
-        wallet = self._require_wallet()
-        path = self._build_target(url, include_hotkey_query)
-        headers = signed_headers(
-            wallet, method="GET", path=path, body=b"", receiver_ss58=self.service_hotkey
-        )
-        u = urlparse(url)
-        full_url = f"{u.scheme}://{u.netloc}{path}"
+    def _http_get(
+        self, url: str, *, headers: dict[str, str] | None = None
+    ) -> tuple[int | None, Any, int | None, str | None]:
+        """GET ``url``; return (status, parsed body, latency_ms, transport error).
+
+        JSON is preferred; a non-JSON body is wrapped as {"text": ...} so callers can
+        report it without raising.
+        """
         t0 = time.time()
         status: int | None = None
         data: Any = None
         err: str | None = None
         try:
             with self._client() as client:
-                r = client.get(full_url, headers=headers)
+                r = client.get(url, headers=headers) if headers else client.get(url)
                 status = r.status_code
                 try:
                     data = r.json()
@@ -168,6 +173,52 @@ class BaseServiceAdapter:
         except httpx.HTTPError as exc:
             err = f"{type(exc).__name__}: {str(exc)[:120]}"
         latency_ms = int((time.time() - t0) * 1000)
+        if status is None:
+            data = {"error": err or "request_failed"}
+        return status, data, latency_ms, err
+
+    def _record_call(
+        self,
+        *,
+        operation: str,
+        http_status: int | None,
+        latency_ms: int | None,
+        verification: str,
+        notes: str | None,
+    ) -> None:
+        if self.recorder is None:
+            return
+        try:
+            self.recorder.record_http_call(
+                service=self.ref.display_name,
+                netuid=self.netuid,
+                service_hotkey=self.service_hotkey,
+                user_hotkey=self.user_hotkey(),
+                operation=operation,
+                http_status=http_status,
+                latency_ms=latency_ms,
+                cost_usd_reported=None,
+                cost_source="none_readonly" if (http_status or 0) < 400 else "none_error",
+                payment_status="not_charged",
+                verification=verification,
+                notes=notes,
+            )
+        except Exception as exc:
+            logger.debug("ledger record failed: %s", exc)
+
+    def _signed_get(
+        self, url: str, *, include_hotkey_query: bool, operation: str
+    ) -> tuple[int | None, Any, int | None]:
+        """Signed btauth/1 GET; signs the exact path (and query) sent on the wire."""
+        ensure_safe_service_url(url)
+        wallet = self._require_wallet()
+        path = self._build_target(url, include_hotkey_query)
+        headers = signed_headers(
+            wallet, method="GET", path=path, body=b"", receiver_ss58=self.service_hotkey
+        )
+        u = urlparse(url)
+        full_url = f"{u.scheme}://{u.netloc}{path}"
+        status, data, latency_ms, err = self._http_get(full_url, headers=headers)
 
         verification = "http_observation"
         notes = err
@@ -180,65 +231,26 @@ class BaseServiceAdapter:
             if user and data.get("hotkey") == user:
                 verification = "signed_hotkey_echo"
 
-        if self.recorder is not None:
-            try:
-                self.recorder.record_http_call(
-                    service=self.ref.display_name,
-                    netuid=self.netuid,
-                    service_hotkey=self.service_hotkey,
-                    user_hotkey=self.user_hotkey(),
-                    operation=operation,
-                    http_status=status,
-                    latency_ms=latency_ms,
-                    cost_usd_reported=None,
-                    cost_source="none_readonly" if (status or 0) < 400 else "none_error",
-                    payment_status="not_charged",
-                    verification=verification,
-                    notes=notes,
-                )
-            except Exception as exc:
-                logger.debug("ledger record failed: %s", exc)
-
-        if status is None:
-            data = {"error": err or "request_failed"}
+        self._record_call(
+            operation=operation,
+            http_status=status,
+            latency_ms=latency_ms,
+            verification=verification,
+            notes=notes,
+        )
         return status, data, latency_ms
-    # --- public (unsigned) GET with ledger recording ---------------------------
+
     def _public_get(self, url: str, *, operation: str) -> tuple[int | None, Any, int | None]:
+        """Unsigned GET with the same URL checks and ledger recording."""
         ensure_safe_service_url(url)
-        t0 = time.time()
-        status: int | None = None
-        data: Any = None
-        err: str | None = None
-        try:
-            with self._client() as client:
-                r = client.get(url)
-                status = r.status_code
-                try:
-                    data = r.json()
-                except Exception:
-                    data = {"text": r.text[:400]}
-        except httpx.HTTPError as exc:
-            err = f"{type(exc).__name__}: {str(exc)[:120]}"
-        latency_ms = int((time.time() - t0) * 1000)
-        if self.recorder is not None:
-            try:
-                self.recorder.record_http_call(
-                    service=self.ref.display_name,
-                    netuid=self.netuid,
-                    service_hotkey=self.service_hotkey,
-                    user_hotkey=self.user_hotkey(),
-                    operation=operation,
-                    http_status=status,
-                    latency_ms=latency_ms,
-                    cost_source="none_readonly" if (status or 0) < 400 else "none_error",
-                    payment_status="not_charged",
-                    verification="http_observation",
-                    notes=err,
-                )
-            except Exception as exc:
-                logger.debug("ledger record failed: %s", exc)
-        if status is None:
-            data = {"error": err or "request_failed"}
+        status, data, latency_ms, err = self._http_get(url)
+        self._record_call(
+            operation=operation,
+            http_status=status,
+            latency_ms=latency_ms,
+            verification="http_observation",
+            notes=err,
+        )
         return status, data, latency_ms
 
     # --- balance (generic, manifest-driven) --------------------------------------

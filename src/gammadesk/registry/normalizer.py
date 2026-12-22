@@ -31,7 +31,7 @@ _CATEGORY_KEYWORDS = {
     "storage": ("storage", "s3", "object", "bucket"),
     "compute": ("gpu", "compute", "container", "vm", "machine", "cloud"),
     "rpc": ("rpc", "node", "blockchain"),
-    "data": ("data", "dataset", "dataset", "telemetry"),
+    "data": ("data", "dataset", "telemetry"),
     "robotics": ("robot",),
     "media": ("video", "image", "audio", "voice", "creative"),
 }

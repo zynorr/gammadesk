@@ -15,10 +15,6 @@ import json
 import os
 from pathlib import Path
 
-from gammadesk import PINNED_SDK_VERSION, __version__
-
-VERSION = __version__
-PINNED_SDK = PINNED_SDK_VERSION
 DEFAULT_NETWORK = "finney"
 DEFAULT_CACHE_MAX_AGE_SECONDS = 3600  # 1 hour: on-chain registry staleness
 DEFAULT_MANIFEST_MAX_AGE_SECONDS = 6 * 3600  # 6 hours: manifest staleness

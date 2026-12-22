@@ -18,11 +18,11 @@ Runtime layout: `src/gammadesk/` (package), `tests/` (unit, integration, securit
 ## Everyday commands
 
 ```bash
-uv run pytest -m "not live"          # offline suite, the default gate
+uv run pytest                         # offline suite (addopts deselects live + funded)
 uv run ruff check .                  # lint
 uv run ruff format --check .         # formatting
 uv run bandit -r src                 # security scan
-uv run pytest --cov=gammadesk -m "not live"
+uv run pytest --cov=gammadesk
 ```
 
 `uv run` resolves the project venv from `uv.lock`; plain `pytest` works too once the venv is active.

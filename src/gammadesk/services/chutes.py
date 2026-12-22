@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gammadesk.services.base import BaseServiceAdapter, paid_operation_blocked
+from gammadesk.services.base import BaseServiceAdapter, openai_model_rows, paid_operation_blocked
 
 GAMMA_BASE = "https://api.chutes.ai"
 FALLBACK_CHAT_ENDPOINT = "https://llm.chutes.ai/v1/chat/completions"
@@ -18,12 +18,9 @@ class ChutesAdapter(BaseServiceAdapter):
         status, data, _ = self._signed_get(
             f"{GAMMA_BASE}/gamma/models", include_hotkey_query=False, operation="models"
         )
-        if status == 200 and isinstance(data, dict):
-            rows = data.get("data") if isinstance(data.get("data"), list) else []
+        if status == 200:
             out = []
-            for m in rows:
-                if not isinstance(m, dict):
-                    continue
+            for m in openai_model_rows(data):
                 price = m.get("price") if isinstance(m.get("price"), dict) else {}
                 inp = (price.get("input") or {}).get("usd") if isinstance(price.get("input"), dict) else None
                 outp = (price.get("output") or {}).get("usd") if isinstance(price.get("output"), dict) else None

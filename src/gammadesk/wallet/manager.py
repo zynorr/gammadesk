@@ -46,10 +46,8 @@ def list_wallets() -> list[WalletListing]:
 
 
 def wallet_exists(wallet: str, hotkey: str) -> bool:
-    root = wallets_root()
-    return (root / wallet).is_dir() and any(
-        hk.wallet == wallet and hotkey in hk.hotkeys for hk in list_wallets()
-    )
+    """True when both names exist under the wallets root (names only)."""
+    return any(hk.wallet == wallet and hotkey in hk.hotkeys for hk in list_wallets())
 
 
 def get_selection() -> tuple[str | None, str | None]:

@@ -1,6 +1,6 @@
 """Hardened manifest fetcher.
 
-Protections (validated in the Phase 2 audit):
+Protections:
 - HTTPS only (never downgraded to HTTP)
 - DNS resolution check: reject private / loopback / link-local destinations
 - Every redirect hop is re-validated (no open-redirect SSRF)
@@ -28,6 +28,10 @@ from gammadesk.registry.security import (
 )
 
 _REDIRECT_CODES = {301, 302, 303, 307, 308}
+
+
+def _elapsed_ms(t0: float) -> int:
+    return int((time.time() - t0) * 1000)
 
 
 @dataclass
@@ -122,7 +126,7 @@ class HttpFetcher:
                         return FetchResult(
                             url=url,
                             error="unsafe_url:" + ",".join(issues),
-                            elapsed_ms=int((time.time() - t0) * 1000),
+                            elapsed_ms=_elapsed_ms(t0),
                         )
                     with client.stream("GET", current, headers=headers) as resp:
                         if resp.status_code in _REDIRECT_CODES:
@@ -132,7 +136,7 @@ class HttpFetcher:
                                     url=url,
                                     status=resp.status_code,
                                     error="redirect_without_location",
-                                    elapsed_ms=int((time.time() - t0) * 1000),
+                                    elapsed_ms=_elapsed_ms(t0),
                                 )
                             redirects.append(current)
                             current = urljoin(current, loc)
@@ -146,7 +150,7 @@ class HttpFetcher:
                                 last_modified=last_modified,
                                 redirects=redirects,
                                 not_modified=True,
-                                elapsed_ms=int((time.time() - t0) * 1000),
+                                elapsed_ms=_elapsed_ms(t0),
                             )
                         body = b""
                         for chunk in resp.iter_bytes():
@@ -157,7 +161,7 @@ class HttpFetcher:
                                     status=resp.status_code,
                                     final_url=str(resp.url),
                                     error="rejected_oversize",
-                                    elapsed_ms=int((time.time() - t0) * 1000),
+                                    elapsed_ms=_elapsed_ms(t0),
                                 )
                         return FetchResult(
                             url=url,
@@ -168,23 +172,17 @@ class HttpFetcher:
                             etag=resp.headers.get("etag"),
                             last_modified=resp.headers.get("last-modified"),
                             redirects=redirects,
-                            elapsed_ms=int((time.time() - t0) * 1000),
+                            elapsed_ms=_elapsed_ms(t0),
                         )
                 return FetchResult(
                     url=url,
                     error="too_many_redirects",
                     redirects=redirects,
-                    elapsed_ms=int((time.time() - t0) * 1000),
+                    elapsed_ms=_elapsed_ms(t0),
                 )
-        except httpx.HTTPError as exc:
-            return FetchResult(
-                url=url,
-                error=f"{type(exc).__name__}: {str(exc)[:160]}",
-                elapsed_ms=int((time.time() - t0) * 1000),
-            )
         except Exception as exc:  # defensive: fetcher must never crash callers
             return FetchResult(
                 url=url,
                 error=f"{type(exc).__name__}: {str(exc)[:160]}",
-                elapsed_ms=int((time.time() - t0) * 1000),
+                elapsed_ms=_elapsed_ms(t0),
             )

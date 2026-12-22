@@ -1,7 +1,7 @@
 """Targon (SN4): read-only balance + service metadata.
 
-NOTE: the old api.targon.com /v1 endpoints returned HTTP 410 in the Phase 2
-audit; GammaDesk uses the manifest-declared balance endpoint only.
+NOTE: legacy api.targon.com /v1 endpoints returned HTTP 410 during validation;
+GammaDesk uses the manifest-declared balance endpoint only.
 """
 
 from __future__ import annotations

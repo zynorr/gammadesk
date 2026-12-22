@@ -2,5 +2,5 @@
 
 __version__ = "0.1.0"
 
-#: The audited Bittensor SDK version this build is pinned to (Phase 2 audit).
+#: The Bittensor SDK version this build is pinned and verified against.
 PINNED_SDK_VERSION = "11.3.16"

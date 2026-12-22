@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from gammadesk.utils.logging import logger
 
 
@@ -44,22 +42,20 @@ def read_spent(sub, netuid: int, service_hotkey_ss58: str, hotkey_ss58: str) -> 
     return str(val)
 
 
-def read_balances(sub, coldkey_ss58: str) -> list[str]:
-    val = sub.read("gamma_balances", coldkey_ss58=coldkey_ss58)
-    if val is None:
+def _as_str_list(value: object) -> list[str]:
+    if value is None:
         return []
-    if isinstance(val, (list, tuple)):
-        return [str(x) for x in val]
-    return [str(val)]
+    if isinstance(value, (list, tuple)):
+        return [str(x) for x in value]
+    return [str(value)]
+
+
+def read_balances(sub, coldkey_ss58: str) -> list[str]:
+    return _as_str_list(sub.read("gamma_balances", coldkey_ss58=coldkey_ss58))
 
 
 def read_deposits(sub, coldkey_ss58: str) -> list[str]:
-    val = sub.read("gamma_deposits", coldkey_ss58=coldkey_ss58)
-    if val is None:
-        return []
-    if isinstance(val, (list, tuple)):
-        return [str(x) for x in val]
-    return [str(val)]
+    return _as_str_list(sub.read("gamma_deposits", coldkey_ss58=coldkey_ss58))
 
 
 def read_tao_usd_price(sub) -> dict | None:
@@ -79,12 +75,3 @@ def read_block(sub) -> int | None:
         return int(sub.block)
     except Exception:
         return None
-
-
-def decimal_or_none(s: str | None) -> Decimal | None:
-    if s is None:
-        return None
-    import re
-
-    m = re.search(r"-?\d+(?:\.\d+)?", s)
-    return Decimal(m.group(0)) if m else None

@@ -16,10 +16,10 @@ from gammadesk.ledger.database import LedgerDB
 _TOL = Decimal("0.000001")
 
 NOTE = (
-    "Chiain gamma_spent is an aggregate counter (netuid, service hotkey, hotkey). "
+    "Chain gamma_spent is an aggregate counter (netuid, service hotkey, hotkey). "
     "Per-request on-chain attribution is NOT available; receipts are local + "
     "service-reported only."
-).replace("Chiain", "Chain")
+)
 
 
 def _dec(s) -> Decimal | None:

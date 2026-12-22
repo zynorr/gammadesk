@@ -1,8 +1,9 @@
 """btauth/1 request signing wrapper around ``bt.http_auth.sign``.
 
-The exact signing path was validated in Phase 2: sr25519 golden payload,
-Ed25519 pinned-signature cross-check, sign/verify roundtrip and 15/15
-negative cases. GammaDesk signs locally; signatures are never logged in full.
+The signing path is checked against the SDK: sr25519 golden payload,
+Ed25519 pinned-signature cross-check, sign/verify roundtrip and the negative
+cases in tests/security/test_signer.py. GammaDesk signs locally; signatures
+are never logged in full.
 """
 
 from __future__ import annotations

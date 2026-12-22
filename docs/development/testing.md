@@ -13,9 +13,13 @@ Four suites, one marker per suite, plus a financial marker that is never active 
 Commands:
 
 ```bash
-pytest -m "not live"                     # offline suite
-RUN_LIVE=1 pytest -m live -v             # read-only live suite
-pytest --cov=gammadesk -m "not live"     # coverage
+pytest                                    # offline suite (addopts: not live, not funded)
+RUN_LIVE=1 pytest -m live -v              # read-only live suite
+pytest --cov=gammadesk                    # coverage
+
+An explicit `-m` on the command line replaces the `addopts` marker expression, so use
+`-m "not live and not financial_authorization_required"` if you pass one by hand; `-m "not live"`
+alone would select the funded-gate placeholder, which fails without wallet-owner authorization.
 ```
 
 ## What the offline suite asserts

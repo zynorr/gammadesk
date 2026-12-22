@@ -88,11 +88,6 @@ def register(app: typer.Typer) -> None:
         if json_out:
             print_json(svc.model_dump(mode="json"))
             return
-        if svc.publisher_onchain_match is None:
-            publisher_match_label = "?"
-        else:
-            publisher_match_label = "yes" if svc.publisher_onchain_match else "no"
-
         def _plain(flag) -> str:
             # kv_panel escapes values, so pass plain text (not Rich markup like yn()).
             if flag is None:
@@ -108,7 +103,7 @@ def register(app: typer.Typer) -> None:
                     ("category", svc.category),
                     ("service hotkey", svc.service_hotkey),
                     ("manifest url", svc.manifest_url),
-                    ("publisher on-chain match", publisher_match_label),
+                    ("publisher on-chain match", _plain(svc.publisher_onchain_match)),
                     ("verification", svc.verification),
                     ("gamma", _plain(svc.gamma)),
                     ("btauth", _plain(svc.btauth)),

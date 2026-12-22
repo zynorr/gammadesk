@@ -1,7 +1,7 @@
 """Registry scanner: on-chain `services` discovery + manifest refresh.
 
-Async-first (concurrent chain reads) with a sequential sync fallback that was
-proven in the Phase 2 audit.
+Async-first (concurrent chain reads) with a sequential sync fallback for
+environments where the async client is unavailable.
 """
 
 from __future__ import annotations
@@ -62,6 +62,22 @@ def _entries_from_services(services_map: object) -> dict[str, dict]:
     return out
 
 
+def _entry_from_services(netuid: int, result: object) -> ServiceEntry | None:
+    """First published service entry for a netuid, or None when nothing is published."""
+    entries = _entries_from_services(result)
+    if not entries:
+        return None
+    hotkey, meta = next(iter(entries.items()))
+    if len(entries) > 1:
+        logger.debug("netuid %s publishes %d service entries; using first", netuid, len(entries))
+    return ServiceEntry(
+        netuid=netuid,
+        service_hotkey=hotkey,
+        manifest_url=str(meta.get("url") or ""),
+        owner_flag=meta.get("owner"),
+    )
+
+
 async def _scan_async(network: str, include_names: bool, concurrency: int) -> RegistrySnapshot:
     import bittensor as bt
 
@@ -102,19 +118,11 @@ async def _scan_async(network: str, include_names: bool, concurrency: int) -> Re
         for netuid, res, err in results:
             if err:
                 continue
-            entries = _entries_from_services(res)
-            if not entries:
+            entry = _entry_from_services(netuid, res)
+            if entry is None:
                 continue
             service_netuids.append(netuid)
-            hk, meta = next(iter(entries.items()))
-            if len(entries) > 1:
-                logger.debug("netuid %s publishes %d service entries; using first", netuid, len(entries))
-            out.services[str(netuid)] = ServiceEntry(
-                netuid=netuid,
-                service_hotkey=hk,
-                manifest_url=str(meta.get("url") or ""),
-                owner_flag=meta.get("owner"),
-            )
+            out.services[str(netuid)] = entry
 
         if include_names and service_netuids:
             sem_names = asyncio.Semaphore(6)
@@ -137,6 +145,8 @@ async def _scan_async(network: str, include_names: bool, concurrency: int) -> Re
         except Exception:
             out.tao_usd_price = None
     return out
+
+
 def _scan_sync(network: str, include_names: bool) -> RegistrySnapshot:
     import bittensor as bt
 
@@ -157,16 +167,10 @@ def _scan_sync(network: str, include_names: bool) -> RegistrySnapshot:
             failed_reads += 1
             # Per-netuid isolation: transient read errors must not abort the scan.
             continue
-        entries = _entries_from_services(res)
-        if not entries:
+        entry = _entry_from_services(nid, res)
+        if entry is None:
             continue
-        hk, meta = next(iter(entries.items()))
-        out.services[str(nid)] = ServiceEntry(
-            netuid=nid,
-            service_hotkey=hk,
-            manifest_url=str(meta.get("url") or ""),
-            owner_flag=meta.get("owner"),
-        )
+        out.services[str(nid)] = entry
     if failed_reads:
         logger.warning(
             "services read failed for %d of %d netuids (per-netuid isolation)", failed_reads, len(infos)
@@ -203,6 +207,8 @@ def scan_registry(network: str, *, include_names: bool = True, use_async: bool =
             + (f" (async also failed: {last_err})" if last_err else ""),
             remediation="Check connectivity to finney (BT_NETWORK) and retry, or run `gammadesk discover --offline` with a cached snapshot.",
         ) from exc
+
+
 def _stale_fallback(
     entry: ServiceEntry, cached: dict | None, res: FetchResult
 ) -> NormalizedService | None:

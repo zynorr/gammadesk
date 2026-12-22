@@ -4,20 +4,25 @@ DELIBERATELY DISABLED in this build. Execution only proceeds when a separate
 wallet-owner authorization file exists at ~/.gammadesk/authorization.json and
 its ``scope`` exactly matches the requested operation. The CLI never creates
 that file; see docs/gamma-payments.md.
+
+The execution connection is opened with the same client-side ``bt.Policy`` the
+plan preview was produced under, so the SDK re-checks the spend cap and allowed
+NetUIDs before signing. That policy is a local guardrail, not an on-chain limit.
 """
 
 from __future__ import annotations
 
 from decimal import Decimal
 
+from gammadesk.gamma.policy import build_policy
 from gammadesk.wallet.safety import require_financial_authorization
 
 
-def _execute(network: str, wallet, intent) -> dict:
-    """Low-level executor - only reachable after authorization gate passes."""
+def _execute(network: str, wallet, intent, *, policy) -> dict:
+    """Low-level executor; only reachable after the authorization gate passes."""
     import bittensor as bt
 
-    sub = bt.Subtensor(network)
+    sub = bt.Subtensor(network, policy=policy)
     result = sub.execute(intent, wallet)
     ok = bool(getattr(result, "success", False))
     err = getattr(result, "error", None)
@@ -52,6 +57,8 @@ def execute_mint(
     require_financial_authorization(scope)  # raises unless exact match
     import bittensor as bt
 
+    # Same cap the plan was previewed under (planner default: cap = amount_tao).
+    policy = build_policy(max_spend_tao=amount_tao, allowed_netuids=[netuid])
     intent = bt.MintGamma(
         netuid=netuid,
         hotkey_ss58=hotkey_ss58,
@@ -60,7 +67,7 @@ def execute_mint(
             float(daily_spend_cap_gamma) if daily_spend_cap_gamma is not None else None
         ),
     )
-    return _execute(network, wallet, intent)
+    return _execute(network, wallet, intent, policy=policy)
 
 
 def execute_spend(
@@ -81,9 +88,10 @@ def execute_spend(
     require_financial_authorization(scope)
     import bittensor as bt
 
+    policy = build_policy(allowed_netuids=[netuid])
     intent = bt.SpendGamma(
         netuid=netuid,
         service_hotkey_ss58=service_hotkey_ss58,
         amount_gamma=float(amount_gamma),
     )
-    return _execute(network, wallet, intent)
+    return _execute(network, wallet, intent, policy=policy)

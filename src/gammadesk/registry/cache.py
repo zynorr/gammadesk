@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 
 from gammadesk import config
@@ -142,8 +142,6 @@ def is_stale(iso_timestamp: str | None, max_age_seconds: int) -> bool:
     if not iso_timestamp:
         return True
     try:
-        from datetime import datetime
-
         ts = datetime.strptime(iso_timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=UTC
         )

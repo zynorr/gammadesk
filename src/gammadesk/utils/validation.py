@@ -108,7 +108,7 @@ def validate_min_gamma_spend(amount: Decimal) -> Decimal:
     return amount
 
 
-def is_private_ip(ip: ipaddress._BaseAddress) -> bool:
+def is_private_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """True for any non-public destination (SSRF guard).
 
     Handles IPv4-mapped IPv6 and the RFC 6052 well-known NAT64 prefix

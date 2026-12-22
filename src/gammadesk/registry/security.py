@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import socket
 
+from gammadesk import __version__
 from gammadesk.utils.validation import check_url_safety
 
-USER_AGENT = "gammadesk/{v} (+https://github.com/gammadesk; validation-safe)".format(v="0.1.0")
+USER_AGENT = f"gammadesk/{__version__} (+https://github.com/zynorr/gammadesk)"
 ACCEPT_JSON = "application/json, */*"
 MAX_MANIFEST_BYTES = 1_000_000  # 1 MB
 FETCH_TIMEOUT_S = 10.0

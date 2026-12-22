@@ -83,6 +83,61 @@ def test_executor_refuses_without_authorization(gd_home):
         execute_spend("finney", None, netuid=22, service_hotkey_ss58=DESEARCH_HK, amount_gamma=Decimal("0.5"))
 
 
+def test_executor_binds_policy_after_authorization(gd_home, monkeypatch):
+    """Execution must carry the same client-side Policy the plan was previewed under."""
+    from gammadesk.gamma import executor as ex
+    from gammadesk.gamma.policy import describe_policy
+
+    captured = {}
+
+    def fake_execute(network, wallet, intent, *, policy):
+        captured["network"] = network
+        captured["policy"] = policy
+        return {"success": True}
+
+    monkeypatch.setattr(ex, "_execute", fake_execute)
+
+    mint_auth = {
+        "approved_by": "test-owner",
+        "scope": {
+            "action": "mint_gamma",
+            "netuid": 22,
+            "hotkey": DESEARCH_HK,
+            "amount_tao": "0.01",
+            "daily_spend_cap_gamma": None,
+            "network": "finney",
+        },
+    }
+    (gd_home / "authorization.json").write_text(json.dumps(mint_auth), encoding="utf-8")
+    out = ex.execute_mint(
+        "finney", None, netuid=22, hotkey_ss58=DESEARCH_HK,
+        amount_tao=Decimal("0.01"), daily_spend_cap_gamma=None,
+    )
+    assert out == {"success": True}
+    mint_policy = describe_policy(captured["policy"])
+    assert mint_policy["allowed_netuids"] == [22]
+    assert Decimal(mint_policy["max_spend_tao"].lstrip("τ")) == Decimal("0.01")
+
+    spend_auth = {
+        "approved_by": "test-owner",
+        "scope": {
+            "action": "spend_gamma",
+            "netuid": 22,
+            "service_hotkey": DESEARCH_HK,
+            "amount_gamma": "0.5",
+            "network": "finney",
+        },
+    }
+    (gd_home / "authorization.json").write_text(json.dumps(spend_auth), encoding="utf-8")
+    out = ex.execute_spend(
+        "finney", None, netuid=22, service_hotkey_ss58=DESEARCH_HK,
+        amount_gamma=Decimal("0.5"),
+    )
+    assert out == {"success": True}
+    spend_policy = describe_policy(captured["policy"])
+    assert spend_policy["allowed_netuids"] == [22]
+
+
 def test_quote_decimal_parsing():
     assert _to_decimal("1.656949733") == Decimal("1.656949733")
     assert _to_decimal("4.416956308χ") == Decimal("4.416956308")
