@@ -8,10 +8,6 @@ locally with your Bittensor hotkey (btauth/1), reads balances, plans Gamma payme
 records what it did in a local ledger. Financial execution is disabled in this build: no Gamma has
 been minted or spent, and no paid API call has been made. See [Limitations](#limitations).
 
-## Screenshot
-
-![Services Explorer](docs/assets/services-explorer.png)
-
 ## What it does
 
 - **Discovery**: scans the on-chain `services` registry for every subnet, fetches each manifest through a hardened fetcher, and stores a dated snapshot.
