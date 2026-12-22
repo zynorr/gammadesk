@@ -1,89 +1,68 @@
-# Gamma payments — reads, plans, and the funded micro-payment runbook
+﻿# Gamma payments
 
-## What GammaDesk can do today (no funds)
+Gamma is a subnet's dollar-denominated service credit on Bittensor. This guide covers what GammaDesk reads, what it can plan, what it refuses, and the funded runbook that has not been executed. The SDK calls are verified against `bittensor==11.3.16`; the on-chain semantics follow the official Gamma guide (https://www.bittensor.com/docs/guides/gamma).
+
+## Concepts (from the official guide)
+
+- One gamma equals one US dollar of credit. A coldkey mints a subnet's gamma by burning that subnet's alpha, bought with TAO or taken from stake; the chain values the burn at the lower of the gamma price and the spot price.
+- Gamma lives in deposits keyed by (netuid, hotkey). The deposit's hotkey signs service requests (btauth/1) and spends gamma at a service hotkey published on chain; the service credits that hotkey's account.
+- A spend is at least 0.1 gamma unless it empties the deposit, pays no chain fee, and one spend per hotkey and subnet can be pending at a time.
+- Gamma is not redeemable. Dissolving a subnet destroys its gamma. Treat any spend as irreversible.
+- `gamma_spent` is a chain counter per (netuid, service hotkey, hotkey). It is not a per-request record.
+
+## What GammaDesk can do today
+
+Read-only operations, all runnable with zero funds:
 
 ```bash
-gammadesk gamma balance                     # oracle, balances, deposits (read-only)
-gammadesk gamma balance --netuid 22         # + gamma_enabled + deposit at your hotkey
+gammadesk gamma balance --netuid 22     # oracle, balances, deposits, gamma_enabled
 gammadesk gamma deposits
-gammadesk gamma spent --netuid 22           # aggregate counter (NOT per request)
+gammadesk gamma spent --netuid 22       # aggregate chain counter
 gammadesk gamma quote --netuid 22 --amount-tao 0.01
-gammadesk gamma mint  --netuid 22 --amount-tao 0.01 --dry-run --daily-cap-gamma 0.5
-gammadesk gamma spend --netuid 22 --amount-gamma 0.5 --dry-run --service desearch
 ```
 
-`gamma mint/spend --dry-run` produce an SDK plan (`sub.plan(intent, wallet)`) showing fee,
-effects, warnings, violations and the client-side policy, always labelled
-**`NOT EXECUTED - DRY RUN`**. Without `--dry-run` the guarded executor runs and **refuses**
-(`FinancialAuthorizationRequired`, exit 4) unless the authorization file below exists and
-matches the exact scope.
+Planning operations, dry runs only:
 
-## `bt.Policy` — what it is and is not
+```bash
+gammadesk gamma mint  --netuid 22 --amount-tao 0.01 --daily-cap-gamma 0.5 --dry-run
+gammadesk gamma spend --netuid 22 --amount-gamma 0.5 --service desearch --dry-run
+```
 
-`bt.Policy(max_spend_tao=…, max_fee_tao=…, allowed_netuids=[…])` is a **client-side SDK
-guardrail**: the executor raises `PolicyError` before signing (`bittensor/executor.py`).
-It is **not an on-chain covenant** — the chain only enforces its own rules (netuid validity,
-deposit balance, daily cap, one pending spend per subnet, min 0.1 gamma). GammaDesk prints
-this distinction in every plan.
+A plan is produced by the SDK's `sub.plan(intent, wallet)` on `bt.MintGamma` or `bt.SpendGamma`. It shows the fee, the effects string, warnings, violations and the policy that was applied, and is labelled `NOT EXECUTED - DRY RUN`. Spend planning first resolves the service hotkey from the cached registry and refuses a hotkey that does not match the on-chain entry.
 
-## Chain facts used (verified in Phase 2)
+Inputs are validated before planning: NetUID range (root excluded), SS58 checksums, positive decimals, and the 0.1 gamma minimum for spends.
 
-- `gamma_enabled` is a subnet hyperparameter (all 32 service subnets: true at audit).
-- `MintGamma(netuid, hotkey_ss58, amount_tao, rate_tolerance, daily_spend_cap_gamma)` —
-  buys alpha with TAO, burns it, credits gamma to the deposit at `hotkey_ss58`
-  (`1 gamma = 1 USD`; a new deposit has no daily cap unless you set `daily_spend_cap_gamma`).
-- `SpendGamma(netuid, service_hotkey_ss58, amount_gamma)` — signed by the hotkey, fee 0;
-  amount ≥ 0.1 unless it empties the deposit; adds to `gamma_spent`.
-- Services credit the hotkey's account "within a few finalized blocks" (Chutes docs).
-- TAO/USD oracle by root (`tao_usd_price`), fresh feed required for mint.
+## Client-side policy
 
-## FUNDED MICRO-PAYMENT RUNBOOK (NOT EXECUTED — requires wallet-owner authorization)
+Plans run under `bt.Policy(max_spend_tao=..., allowed_netuids=[...])`. The SDK enforces the policy in its executor before signing. It is a guardrail on this machine, not an on-chain limit, and the CLI prints that reminder under every plan.
 
-Purpose: convert CONDITIONAL GO → GO by verifying the one remaining gate:
-mint → spend → service credit → paid call → ledger reconciliation.
+## The execution gate
+
+Broadcasting is disabled by default. `gamma mint` and `gamma spend` without `--dry-run` invoke the guarded executor, which refuses with exit code 4 and prints "Financial execution is disabled in this build. No transaction was broadcast." unless `~/.gammadesk/authorization.json` exists and its `scope` matches the exact operation. Matching is a strict string comparison over every scope key; there is no numeric tolerance. The CLI never creates the file. Schema and scope examples: [configuration.md](configuration.md).
+
+## What has NOT been demonstrated
+
+- No Gamma mint has been executed. No Gamma spend has been executed. No service-side credit from a funded transaction was observed.
+- No paid service call was made with Gamma credit (Desearch search or Chutes inference). A 402 insufficient-balance response seen during testing is the service refusing an unfunded request, not a payment.
+- Quotes and plans are not payments. The ledger does not contain chain funding events because none were submitted.
+
+## Funded micro-payment runbook (prepared, NOT executed)
+
+Purpose: convert the dry-run boundary into live evidence with a minimal, reviewable spend.
 
 | Field | Value |
 |---|---|
 | Network | Bittensor mainnet (`finney`) |
-| Wallet | Owner's wallet; dedicated hotkey (no TAO needed on the hotkey) |
-| Step 1 | `gammadesk gamma quote --netuid 22 --amount-tao 0.01` (re-quote immediately before mint) |
-| Step 2 | `gammadesk gamma mint --netuid 22 --amount-tao 0.01 --daily-cap-gamma 0.5 --dry-run` review: expect fee ≈ τ0.000663, `delta_spend_tao` ≈ 0.010664, effects "mint gamma ~1.657 … (fails if quote falls >5%)", ok=true |
-| Step 3 | Owner writes the authorization file (below), then (future) executes; this build will refuse until then |
-| Step 4 | Read back: `gamma_deposit(22, hotkey) > 0`; `gamma_spent(22, DesearchHK, hotkey)` increases after spend |
-| Step 5 | Service credit: `gammadesk balance desearch` → `credited_usd ≈ 0.50` |
-| Step 6 | Paid call (future gate): signed `GET https://api.desearch.ai/web?query=<topic>` → 200 with `X-Desearch-Cost-Usd` / `cost_usd` (~$0.001/search) |
-| Expected exposure | **0.0107 TAO ≈ $1.78** total committed (0.01 TAO mint + ~0.000664 fee); gamma credit stays spendable at the service |
-| Irreversibility | Gamma cannot be burned back to alpha/TAO; spent gamma accrues to subnet alpha holders. Treat as sunk cost. |
-| Rollback / recovery | None on-chain; remaining credit can only be spent at the service or moved between deposits (`move_gamma`/`transfer_gamma`/`withdraw_gamma`) |
-| Expected chain evidence | mint tx block + extrinsic id; deposit read; spend tx block + extrinsic id; `gamma_spent` delta = 0.5 |
-| Expected service evidence | Desearch balance `credited_usd ≥ 0.49` after paid call; ledger row with `cost_source=header|body` |
+| Wallet | Owner's wallet; dedicated hotkey |
+| Step 1 | `gammadesk gamma quote --netuid 22 --amount-tao 0.01` (re-quote right before minting) |
+| Step 2 | `gammadesk gamma mint --netuid 22 --amount-tao 0.01 --daily-cap-gamma 0.5 --dry-run`. Expect fee around 0.00066 TAO, effects "mint gamma ... (fails if the quote falls >5.00%)", plan ok |
+| Step 3 | Owner writes `authorization.json` (mint scope) after reviewing the plan |
+| Step 4 | Execute the mint; read `gamma_deposit(22, hotkey)` back |
+| Step 5 | Authorize a 0.5 gamma spend at Desearch's service hotkey `5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP`; execute; `gamma_spent` should increase by 0.5 |
+| Step 6 | Poll `gammadesk balance desearch`: `credited_usd` should rise to about 0.50 |
+| Step 7 | One paid call: signed `GET https://api.desearch.ai/web?query=<topic>`; expect 200 and a cost in the response headers or body |
+| Expected exposure | About 0.0107 TAO (0.01 mint plus roughly 0.00066 fee), roughly 1.78 USD at the audit-time price. The gamma credit remains spendable at the service |
+| Rollback | None on chain. Gamma cannot be converted back to alpha or TAO. Remaining credit can only be spent at the service or moved between deposits |
+| Expected evidence | Mint and spend transaction references; deposit and `gamma_spent` reads; service balance delta; ledger rows |
 
-### Authorization file schema (created ONLY by the wallet owner)
-
-`~/.gammadesk/authorization.json`:
-
-```json
-{
-  "approved_by": "<your name>",
-  "approved_at": "2026-01-05T10:00:00Z",
-  "scope": {
-    "action": "mint_gamma",
-    "netuid": 22,
-    "hotkey": "<your hotkey ss58>",
-    "amount_tao": "0.01",
-    "daily_spend_cap_gamma": "0.5",
-    "network": "finney"
-  }
-}
-```
-
-The executor requires an exact match on every scope field; any mismatch refuses the
-operation. A CLI flag or config value alone is never sufficient. Delete the file after the
-gate to restore the disabled default.
-
-## Unresolved financial risks
-
-- Pricing/oracle movement between quote and mint (the plan's 5% quote-fall guard mitigates).
-- Service-side credit delay (documented "few finalized blocks"); balance poll handles it.
-- Minimum-spend and one-pending-spend rules (0.1 gamma min; sequential spends).
-- No per-request on-chain attribution exists (aggregate counter only) — see `docs/services.md`.
+Until the owner authorizes this runbook, the honest status is: planned, not proven.

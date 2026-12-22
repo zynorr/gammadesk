@@ -1,69 +1,76 @@
-# Services, pricing, and the accounting model
+﻿# Services and manifests
 
-## What is in the registry
+## The on-chain registry
 
-At audit time (block ≈ 9.774M, 21 Dec 2026): **32 service entries** across 143 subnets,
-all `gamma_enabled=true`. Manifest health observed: 27 `manifest_ok` (gamma + balance URL),
-1 `manifest_partial`, 3 returned HTML instead of JSON, 1 host unreachable. Always re-run
-`gammadesk discover --refresh` for current numbers — nothing is hardcoded.
+Subnets publish paid services in the chain's `services` storage. The scanner enumerates every subnet (`subnets.all()`) and reads `services` for each NetUID. An entry is a service hotkey mapped to a manifest URL (and an owner flag). At the 2026-12-22 scans there were 32 such entries across 143 subnets; treat the count as an observation, not a property of the protocol.
 
-## Validated adapters
+If a NetUID publishes more than one entry, GammaDesk uses the first and notes it in debug logs. The snapshot records the block and scan time; `discover` refreshes it when older than one hour.
 
-| SN | Service | Balance (free, signed) | Models / pricing | Notes |
-|---:|---|---|---|---|
-| 22 | Desearch | `GET https://api.desearch.ai/desearch/balance` | `pricing.json` — Web Search $0.10/100 searches (≈ $0.001/search); X $0.15/1k posts; Extract $0.50/1k pages | `btauth/1`; balance URL from manifest |
-| 64 | Chutes | `GET https://api.chutes.ai/gamma/balance` | `GET https://api.chutes.ai/gamma/models` (signed; USD+TAO per Mtok) | OpenAI-compatible chat at `llm.chutes.ai/v1/chat/completions` (paid, gated) |
-| 28 | SayGM | `GET https://api.saygm.com/balance?hotkey=<ss58>` | `GET https://api.saygm.com/v1/models` (public, 65+ models) | sign path **including query** |
-| 53 | Engy | `GET https://api.engy.ai/gamma/balance?hotkey=<ss58>` | `GET https://api.engy.ai/v1/models` (public, 13 models) | gamma credit +5% bonus (per manifest) |
-| 75 | Hippius | `GET https://api.hippius.com/api/billing/gamma/balance?hotkey=<ss58>` | — | slow (~3 s); rate-limits brand-new hotkeys with `429 new_account_limit` |
-| 4 | Targon | `GET https://api.targon.com/tha/v3/me/balance?hotkey=<ss58>` | manifest metadata | old `/v1` returns 410; hub API via manifest |
+## Manifest shape (version 1)
 
-All six return one balance schema: `{hotkey, credited_usd, used_usd, remaining_usd}` (string
-decimals; zero for a fresh hotkey). GammaDesk verifies the echoed `hotkey` equals the signing
-identity (`verification: signed_hotkey_echo`).
+The format is informal. Fields seen in the wild:
 
-## Payment model (gamma + btauth/1)
+| Field | Notes |
+|---|---|
+| `version`, `name`, `description` | Free-form identity fields |
+| `publishers` | Array of `{netuid, hotkey}`; GammaDesk compares hotkeys for equality with the on-chain service hotkey |
+| `services` | Array of endpoint descriptors: `type` (openapi, http, mcp, docs), `name`, `endpoint`, plus often `spec`/`openapi`, `models`, `pricing` |
+| `payments` | Array of payment descriptors: `type` (`gamma`, `x402`), `signature` (`btauth/1`), `balance` URL, `terms` |
+| `pricing`, `docs`, `keys` | Optional top-level links |
 
-- **Gamma** is a dollar-valued credit (1 gamma = 1 USD) minted by burning a subnet's alpha;
-  it lives in deposits keyed `(netuid, hotkey)`; the hotkey `spend_gamma`s at a **service
-  hotkey** published on-chain; the service credits the hotkey's account.
-- **btauth/1** authenticates every request with the same hotkey (`bt.http_auth.sign`).
-- Paid operations are **not executed** in this build. Request previews (path, method, cost
-  estimate) are prepared by the adapters; the actual call raises
-  `FinancialAuthorizationRequired` with a pointer to `docs/gamma-payments.md`.
+A publisher match is a text equality check. It is not a cryptographic signature over the manifest contents, and the docs and console say so.
 
-## Accounting model — and its honest limits
+## Normalisation and classification
 
-GammaDesk keeps four *separately labelled* layers:
+Normalisation never raises on hostile input. Each manifest becomes a record with one verification class:
 
-1. **Local request receipts** (`requests` table): what GammaDesk sent, when, status, latency,
-   `cost_usd_reported` if the service reported one (`cost_source` says where from),
-   `payment_status`, and `verification` (e.g., `signed_hotkey_echo`, `http_observation`).
-2. **Service-reported balance snapshots** (`balance_snapshots`): `credited/used/remaining`
-   from each service's balance endpoint at points in time.
-3. **On-chain funding events** (`chain_spends`): mint/spend transactions *we* submit —
-   recorded with block + extrinsic when they happen (none yet: gate pending).
-4. **On-chain aggregates**: `gamma_spent(netuid, service_hotkey, hotkey)` is a **counter**.
+| Class | Meaning |
+|---|---|
+| `manifest_ok` | JSON manifest declaring gamma payment and a balance URL; publisher matched |
+| `manifest_partial` | JSON manifest missing one of those pieces (for example no balance URL) |
+| `manifest_stale_cache` | Live fetch failed; the last cached 200 body for the same URL was served, labelled |
+| `html_not_manifest` | The URL returned a web page |
+| `unparseable_not_json`, `json_parse_error`, `json_not_object` | Body is not a JSON object |
+| `rejected_oversize` | Body exceeded the 1 MB cap |
+| `unreachable` | Fetch error or non-200 response |
 
-**Limits, stated plainly:**
-- The chain does **not** expose per-request payment attribution. A local receipt is not an
-  on-chain receipt. GammaDesk never claims otherwise (`gammadesk ledger` prints this note).
-- Service balance endpoints are authoritative per service and are taken at face value.
-- `ledger --reconcile` compares snapshot `used_usd` deltas with the sum of reported costs and
-  raises a warning on mismatch; with fewer than two snapshots it warns that reconciliation is
-  insufficient.
+Real-world quirks the normaliser tolerates: list-typed fields (SN117 `pricing` is a list), missing payment fields (SN25), alternate balance paths (SN58), nonstandard top-level keys on pilot services (SN134), and manifest URLs that point at home pages (SN36, SN80, SN103 at capture time).
 
-## Manifest compatibility rules
+What each scan saw on 2026-12-22 (block 9,775,155): 32 entries, 31 of 32 manifests fetched, 27 `manifest_ok`, 1 partial, 3 HTML, 1 unreachable, and 28 of 28 JSON manifests matching their on-chain publisher hotkey.
 
-- HTTPS-only fetch; private/loopback IPs rejected after DNS resolution; every redirect hop
-  revalidated; 1 MB cap; 10 s timeout; ≤3 redirects.
-- Bodies classified: JSON object → normalized; HTML → `html_not_manifest`; invalid → others;
-  failures are records, never crashes. A failed refresh with a cached 200 body falls back to the
-  cached body as `manifest_stale_cache` (labelled; retried next refresh).
-- `publishers[].hotkey` must match the on-chain service hotkey (`publisher_onchain_match` —
-  field-equality check, not a cryptographic signature).
-- Manifest-declared endpoints (`balance_url`, …) are re-validated against the same URL policy
-  before signed requests are sent.
-- Aliases/oddities seen in the wild: UR (SN25) omits balance/btauth fields (partial); Attune
-  (SN58) uses a different balance path; Chain Insights (SN134) uses nonstandard keys (pilot);
-  OpenRoboto/Terza/Weir manifest URLs are homepages (HTML); SN117 `pricing` is a list (tolerated).
+## Adapters
+
+Discovery covers every registry entry. Executable adapters are a smaller, tested set. Each adapter subclasses `BaseServiceAdapter`, which provides signing, HTTP with URL safety, ledger recording and the hotkey echo check.
+
+| Service | NetUID | Balance endpoint | Signing detail | Other verified capability |
+|---|---:|---|---|---|
+| Desearch | 22 | `/desearch/balance` | Bare path | Pricing document (`pricing.json`) |
+| Chutes | 64 | `/gamma/balance` | Bare path | Signed model catalogue (`/gamma/models`, USD and TAO prices) |
+| SayGM | 28 | `/balance` | `?hotkey=<ss58>` inside the signed path | Public model list (`/v1/models`) |
+| Engy | 53 | `/gamma/balance` | `?hotkey=<ss58>` inside the signed path | Public model list (`/v1/models`) |
+| Hippius | 75 | `/api/billing/gamma/balance` | `?hotkey=<ss58>` inside the signed path | None beyond balance |
+| Targon | 4 | `/tha/v3/me/balance` | `?hotkey=<ss58>` inside the signed path | None beyond balance |
+
+Balance responses share one schema: `{hotkey, credited_usd, used_usd, remaining_usd}` as decimal strings. GammaDesk verifies the echoed `hotkey` equals the signing identity and labels the receipt `signed_hotkey_echo` when it does.
+
+Paid operations (Desearch search, Chutes chat) are not executable in this build. Adapters can prepare request previews; calling them raises the financial gate.
+
+## Coverage tiers
+
+Do not merge these numbers:
+
+1. Discovered services: every registry entry found in the current scan.
+2. Manifests retrieved: an HTTP 200 body was fetched.
+3. Manifests normalised: a usable record with a verification class.
+4. Authentication verified: a signed balance request returned 200 with the hotkey echoed.
+5. Paid service tested: an actual paid API call succeeded. Zero at the time of writing; the funded gate is closed.
+
+## Inspecting a service
+
+```bash
+gammadesk services
+gammadesk show 22
+gammadesk show desearch --json
+```
+
+`show` prints the manifest URL, on-chain service hotkey, publisher match, endpoints, payments block and quick commands. The JSON form carries the full normalised record, including every raw endpoint and payment descriptor.

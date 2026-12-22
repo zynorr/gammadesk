@@ -1,279 +1,268 @@
-# GammaDesk
+﻿# GammaDesk
 
 **One hotkey for every paid Bittensor service.**
 
-GammaDesk is a wallet-native developer CLI for Bittensor's on-chain **services** economy:
-discover services published in the chain's `services` registry, inspect their manifests and
-pricing, read your hotkey's USD balances across providers with **btauth/1** signed requests,
-quote and *plan* **gamma** payments without broadcasting, and keep an auditable local ledger
-of everything.
+GammaDesk gives developers one client for Bittensor's on-chain services: it reads the
+`services` registry from the chain, fetches and normalises the published service
+manifests, signs requests locally with your Bittensor hotkey (btauth/1), shows the
+USD balances six services report for that hotkey, prepares Gamma payment operations
+as dry-run plans, and keeps a local ledger of everything it did.
 
-> Status: **hackathon MVP (2026 Bittensor Global Hackathon, Track 2 — Developer Tools & Infrastructure).**
-> Financial execution is intentionally **disabled** in this build (see *What GammaDesk does not claim*
-> and `docs/gamma-payments.md`). Everything else runs against live mainnet (finney).
+It is a hackathon build (2026 Bittensor Global Hackathon, Track 2: Developer Tools
+and Infrastructure). Everything described as working below runs with zero funds.
+Financial execution is disabled: no Gamma has been minted or spent, and no paid API
+call has been made. See [docs/limitations.md](docs/limitations.md).
 
----
+![Services Explorer](docs/assets/services-explorer.png)
 
 ## Why GammaDesk exists
 
-Bittensor now has a chain-native service economy: 32 subnets publish service entries in the
-on-chain `services` registry (verified at block ~9.77M), each pointing at a machine-readable
-manifest with endpoints, payment blocks (gamma + btauth/1) and balance URLs. But consumers have
-no tooling: discovery means scripting 143 per-netuid chain reads and fetching heterogeneous
-manifests, payment means manually handling gamma mints/deposits/spends, authentication means
-hand-building btauth/1 headers per service path convention, and costs are scattered across
-response headers, per-service balance endpoints and chain counters.
+Bittensor subnets can publish paid services in the chain's `services` registry.
+Each entry points at a manifest with endpoints, a payment block (`gamma`, `btauth/1`)
+and a balance URL. At the time of writing 32 subnets had done so (observed at block
+9,775,155 on 2026-12-22; the registry changes over time).
 
-GammaDesk collapses that into one CLI:
+Using those services means writing the same glue every time: loop over roughly 143
+NetUIDs to find registry entries, fetch and parse manifests that differ from each
+other, check that a manifest belongs to the on-chain service hotkey, sign requests
+with the right path conventions, work out how each provider reports balances and
+prices, and track what you spent. btcli exposes the chain itself and its raw
+`query services` read; each provider console serves only its own service.
 
-```
-DISCOVER → INSPECT → FUND → PAY → AUTHENTICATE → CALL → VERIFY → RECORD
-```
+GammaDesk puts the consumer-side pieces in one tool: discovery, manifest handling,
+signing, balance reads, payment planning and a local ledger.
 
-## Features
+## What it provides
 
-- **Registry discovery** — scans every subnet's `services` storage (143 subnets at the
-  21–22 Dec 2026 audit), fetches each manifest with a hardened fetcher (HTTPS-only, DNS/private-IP
-  SSRF guard per hop, redirect re-validation, 1 MB cap, 10 s timeout, ETag/Last-Modified), classifies
-  failures without crashing (at audit time: 27 `manifest_ok`, 1 `manifest_partial`, 3 HTML,
-  1 unreachable), verifies each manifest's publisher *field* against the on-chain service hotkey,
-  keeps a last-known-good cached body (served as `manifest_stale_cache` when a refresh fails), and
-  caches everything locally.
-- **Wallet-native auth** — btauth/1 signing via `bt.http_auth.sign` with the official SDK; keys never
-  leave `~/.bittensor`; logs are redacted; golden vectors covered by tests. Service adapters
-  validate manifest-declared URLs (HTTPS, public destination) before attaching signed headers.
-- **Unified balances** — one balance schema (`credited_usd`, `used_usd`, `remaining_usd`) across six
-  verified services: Desearch (22), Chutes (64), SayGM (28), Engy (53), Hippius (75), Targon (4).
-- **Model catalogs & pricing** — Chutes gamma model list with USD prices; SayGM/Engy model lists;
-  Desearch pricing.json with per-search cost estimate.
-- **Gamma reads, quotes, plans** — `gamma_enabled`, deposits, aggregate spend, TAO/USD oracle,
-  `quote_mint_gamma`, and SDK `plan()` previews (fee, effects, warnings, violations) under a
-  client-side `bt.Policy`. **No transaction is ever broadcast by this build.**
-- **Auditable ledger** — SQLite receipts with explicit verification levels. Local receipts,
-  service-reported costs, balance snapshots and chain funding events are separate, honestly
-  labelled layers (chain `gamma_spent` is an aggregate counter — never a per-request record).
-- **Static read-only console** — `gammadesk console export` emits `data.js` consumed by `web/console/`.
-  No wallet, no signing, no payments in the browser.
+- **Discovery**: scans the on-chain `services` registry for every subnet, fetches
+  each manifest through a hardened fetcher, and stores a dated snapshot.
+- **Manifest handling**: normalises what it can and classifies what it cannot
+  (`manifest_ok`, `manifest_partial`, stale cache, HTML, unreachable, and so on)
+  instead of failing the scan. Publisher hotkey fields are cross-checked against
+  the on-chain service hotkey.
+- **Signed requests**: btauth/1 headers produced locally with
+  `bt.http_auth.sign`; the private key never leaves your machine.
+- **Balances**: USD balance lookups across six live service adapters.
+- **Model catalogues and pricing**: Chutes (signed), SayGM and Engy (public).
+- **Gamma**: chain state reads, live mint quotes, and SDK transaction plans with
+  fees, effects and client-side policy. Plans are dry runs. Broadcasting requires
+  a separate wallet-owner authorization file and is refused otherwise.
+- **Ledger**: SQLite receipts with verification levels, balance snapshots,
+  reconciliation, and CSV/JSON export.
+- **Console**: `gammadesk console export` writes data for the static read-only web
+  console in `web/console/`. No wallet, keys or signing in the browser.
 
-## Supported services (validated)
+## Verified integrations
 
-| SN | Service | Balance (signed) | Models/pricing | Paid ops |
-|---:|---|---|---|---|
-| 22 | Desearch | ✅ `/desearch/balance` (200, hotkey echo) | pricing.json | gated |
-| 64 | Chutes | ✅ `/gamma/balance` | `/gamma/models` (USD+TAO) | gated |
-| 28 | SayGM | ✅ `/balance?hotkey=` (signed query) | `/v1/models` | gated |
-| 53 | Engy | ✅ `/gamma/balance?hotkey=` | `/v1/models` | gated |
-| 75 | Hippius | ✅ `/api/billing/gamma/balance?hotkey=` | — | gated |
-| 4 | Targon | ✅ `/tha/v3/me/balance?hotkey=` | manifest metadata | gated |
+"Verified" means a signed btauth/1 balance request returned HTTP 200 and the
+service echoed the signing hotkey back (confirmed 2026-12-22, zero funds). Paid
+endpoints were not called on any service.
 
-Other registry services are discoverable and shown in the catalog; unsupported ones are classified
-with explicit reasons instead of crashing.
+| Service | NetUID | Verified functionality |
+|---|---:|---|
+| Desearch | 22 | Signed balance request; pricing document |
+| Chutes | 64 | Signed balance request; signed Gamma model catalogue with USD prices |
+| SayGM | 28 | Signed balance request; public model catalogue |
+| Engy | 53 | Signed balance request; public model catalogue |
+| Hippius | 75 | Signed balance request |
+| Targon | 4 | Signed balance request |
 
-## Demo video
-
-`submission/assets/gammadesk-demo.mp4` — ~2½-minute **narrated, captioned** 1080p walkthrough (real
-terminal capture + real console in Chromium, zero funds, paid gate closed; silent master kept as
-`gammadesk-demo-silent.mp4`). Narration script and claims checklist: `submission/demo-script.md`.
-Evidence tiers: `submission/final-evidence-register.md`.
-
-## Screens (real browser captures, 1440px)
-
-**Services Explorer**
-![Services Explorer](docs/screenshots/services-1440.png)
-
-**Service detail**
-![Service detail](docs/screenshots/detail-1440.png)
-
-**Usage ledger**
-![Usage ledger](docs/screenshots/ledger-1440.png)
-
-**Gamma overview**
-![Gamma overview](docs/screenshots/gamma-1440.png)
-
-Console data note: `web/console/data.js` is a cached snapshot (block 9,774,655, scanned
-2026-12-22 00:45 UTC) and the UI labels it "cached snapshot · NOT live". Re-export from your own
-machine with `gammadesk console export --out web/console`.
+Keep the coverage tiers apart. At the 2026-12-22 observation: 32 services
+discovered, 31 of 32 manifests fetched (27 normalised cleanly, 1 partially, 3
+returned HTML, 1 host unreachable), 6 services authentication and balance tested,
+0 services paid-tested.
 
 ## Requirements
 
-- Linux or WSL2 (the Bittensor SDK does not support native Windows wheels)
-- Python 3.11+ (validated on 3.14.4)
-- `bittensor==11.3.16` (pinned; installed automatically)
-- A local Bittensor wallet (`~/.bittensor/wallets`) — `btcli wallet create` for testing
-- Network access to finney and the service endpoints you query
+- Linux or WSL2. The Bittensor SDK does not ship native Windows wheels.
+- Python 3.11 or newer. GammaDesk was developed and tested on Python 3.14.4.
+- A local Bittensor wallet under `~/.bittensor/wallets`. A fresh hotkey with no
+  funds is enough for everything except the gated paid path.
+- Network access to finney and to the service endpoints you query.
 
-## Installation
+## Install
 
 ```bash
-git clone <repo> && cd gammadesk
-uv venv .venv && source .venv/bin/activate
+git clone https://github.com/zynorr/gammadesk.git
+cd gammadesk
+uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
 gammadesk --version
 ```
 
-or, as a tool (once packaged): `uv tool install gammadesk`.
-
-Reproducible install with the committed `uv.lock`:
+Or install the locked dependency set exactly:
 
 ```bash
 uv sync --locked --extra dev
 ```
 
+The Bittensor SDK is pinned at `11.3.16` and `uv.lock` is committed.
 
 ## Quickstart (zero funds)
 
-**Before you start.** Everything in this section runs without funds.
+```bash
+gammadesk doctor --offline     # environment, SDK pin, state dirs
 
-- Linux/WSL2 only (the Bittensor SDK ships no native Windows wheels).
-- No wallet yet? Create one with `btcli wallet create` — a fresh hotkey is fine.
-  `discover`, `services`, `show`, `ledger` and the console need no wallet at all; `balance`,
-  `models <svc>` and `gamma …` need a selected hotkey (`gammadesk wallet select`).
-- The first `gammadesk discover` takes roughly 35–60 s (one chain read per NetUID plus ~32
-  manifest fetches). Afterwards the catalog is cached (~1 h on-chain snapshot, 6 h manifests)
-  and `gammadesk services` is instant/offline.
-- TAO is only needed for the separately authorized paid leg — see `docs/gamma-payments.md`.
+gammadesk wallet list          # local wallets (names only)
+gammadesk wallet select <wallet> --hotkey <hotkey>
+
+gammadesk discover             # live registry scan plus manifest fetch (about 35-60 s the first time)
+gammadesk services             # cached catalog, works offline afterwards
+gammadesk show desearch        # manifest, endpoints, payments, quick commands
+gammadesk balance desearch     # signed btauth/1 balance request
+gammadesk ledger               # local receipts with verification levels
+```
+
+Commands that need a selected hotkey: `balance`, `models <service>` and the `gamma`
+subcommands. `discover`, `services`, `show`, `ledger` and the console work without
+one. The first `discover` does one chain read per NetUID plus one fetch per
+manifest; results are cached for about one hour (on-chain snapshot) and six hours
+(manifests).
+
+Full walkthrough: [docs/getting-started.md](docs/getting-started.md). Every command
+and option: [docs/cli-reference.md](docs/cli-reference.md).
+
+## Gamma operations
 
 ```bash
-gammadesk doctor --offline        # environment + SDK pin + state dirs
-gammadesk wallet list             # local wallets (names only)
-gammadesk wallet select <wallet> --hotkey <hotkey>
-gammadesk discover                # live on-chain registry + manifests (cached ~1h/6h)
-gammadesk services                # cached service catalog (offline)
-gammadesk show desearch           # identity, endpoints, payments, quick commands
-gammadesk balance desearch        # real btauth/1 signed request (free)
-gammadesk balance chutes
-gammadesk models chutes           # signed gamma model catalog with USD prices
-gammadesk gamma balance           # oracle, balances, deposits (read-only)
+gammadesk gamma balance --netuid 22
 gammadesk gamma quote --netuid 22 --amount-tao 0.01
 gammadesk gamma mint  --netuid 22 --amount-tao 0.01 --dry-run --daily-cap-gamma 0.5
-gammadesk gamma spend --netuid 22 --amount-gamma 0.5 --dry-run --service desearch
-gammadesk ledger                  # local receipts (verification levels shown)
-gammadesk ledger --reconcile
+gammadesk gamma spend --netuid 22 --amount-gamma 0.5 --service desearch --dry-run
 ```
 
-## CLI reference
-
-```
-gammadesk [--version]
-gammadesk doctor [--offline]
-gammadesk network
-gammadesk wallet list [--json] | wallet select <wallet> --hotkey <hotkey>
-gammadesk discover [--refresh] [--offline] [--no-names] [--json]
-gammadesk services [--json]
-gammadesk show <netuid|name> [--json]
-gammadesk balance <service> [--json]
-gammadesk models <service> [--limit N] [--json]
-gammadesk gamma balance [--netuid N] [--json]
-gammadesk gamma deposits [--json]
-gammadesk gamma spent --netuid N [--service-hotkey SS58] [--json]
-gammadesk gamma quote --netuid N --amount-tao X [--json]
-gammadesk gamma mint  --netuid N --amount-tao X [--daily-cap-gamma G] [--max-spend-tao T] [--dry-run] [--json]
-gammadesk gamma spend --netuid N --amount-gamma G [--service NAME] [--service-hotkey SS58] [--max-spend-tao T] [--dry-run] [--json]
-gammadesk ledger [--service S] [--limit N] [--export csv|json] [--out PATH] [--reconcile] [--json]
-gammadesk console export [--out DIR]
-```
-
-Exit codes: `0` ok · `2` validation · `3` network/chain/service · `4` financial authorization
-required · `5` security violation · `1` unexpected.
+Reads and quotes come from the chain. Plans come from the SDK's `plan()` on
+`bt.MintGamma` and `bt.SpendGamma` under a client-side `bt.Policy`; every plan is
+printed as `NOT EXECUTED - DRY RUN`. Running mint or spend without `--dry-run`
+attempts execution, which is refused (exit code 4) unless
+`~/.gammadesk/authorization.json` matches the exact operation scope. A successful
+plan is not a payment; see [docs/gamma-payments.md](docs/gamma-payments.md).
 
 ## Architecture
 
 ```
-src/gammadesk/
-├── config.py          paths & settings (~/.gammadesk, env overrides)
-├── net.py             PinnedIPTransport: connect to the validated IP, keep hostname for TLS/Host
-├── registry/          scanner (async + sync fallback), fetcher (SSRF-hardened),
-│                      normalizer (verification classes), cache, models
-├── wallet/            manager (names only), identity (SS58), signer (btauth/1), safety (gate)
-├── gamma/             reader (chain state), quotes, planner (dry-run), policy, executor (guarded)
-├── services/          base adapter (signed GET + ledger) + per-service adapters:
-│                      desearch, chutes, saygm, engy, hippius, targon + registry
-├── ledger/            sqlite database, recorder, reconciliation, export
-├── cli/               typer commands, rich formatting, console export
-└── utils/             errors (exit codes), logging (redaction), validation
+Bittensor finney                  service manifests (HTTPS)
+      |                                   |
+      v                                   v
+ registry/scanner ---------------> registry/fetcher (hardened, pinned IP)
+      |                                   |
+      '----------> registry/normalizer <-'
+                        |
+                        v
+            cached service catalog (NormalizedService)
+                        |
+      +-----------------+------------------+
+      v                                    v
+ services/* adapters                 gamma/reader quotes planner
+ (signer -> HTTP -> ledger)          (reads, quote, dry-run plans, gate)
+      |                                    |
+      +----------> wallet/ (names, keys via SDK, btauth signer, safety gate)
+                        |
+                        v
+                 ledger/ (SQLite: requests, chain_spends, balance_snapshots)
+                        |
+                        v
+              cli/ (Typer + Rich)  and  console export -> web/console/
 ```
 
-State lives in `~/.gammadesk/` (`GAMMADESK_HOME` to override): `config.json`, `cache/registry.json`,
-`cache/normalized.json`, `cache/manifests/`, `ledger.db`. The optional
-`authorization.json` appears only if a wallet owner deliberately authorizes a real transaction.
+Details: [docs/architecture.md](docs/architecture.md).
 
-See `docs/architecture.md`, `docs/security.md`, `docs/services.md`, `docs/gamma-payments.md`,
-`docs/quickstart.md`, `docs/demo-runbook.md`, `docs/engineering-decisions.md`, and
-`docs/verification-summary.md` (concise record of the independent audits; full audit reports
-are retained in the project's private development archive).
-## Security model
+## Security model (short version)
 
-- **Keys never leave your machine.** GammaDesk only loads wallets through the Bittensor SDK from
-  `~/.bittensor`; it never prints, stores, copies or transmits key material. Logs redact signatures
-  and credentials.
-- **SSRF-hardened manifest fetching + pinned connections** — HTTPS only; DNS resolution checked
-  and private/loopback/link-local IPs rejected (each redirect re-validated); response cap 1 MB;
-  timeout 10 s; ≤3 hops. Connections are **pinned to the validated IP** with the hostname kept
-  as TLS SNI/cert name and Host header (`gammadesk/net.py`), closing the DNS-rebinding window.
-- **Manifest-declared URLs are validated before use** — service adapters run the same URL-safety
-  policy on `balance_url` and other manifest endpoints before attaching btauth/1-signed headers
-  (a malicious manifest cannot redirect signed requests to localhost/private hosts; exit code 5).
-- **Manifests are untrusted input** — the manifest `publishers[].hotkey` **field** is compared for
-  equality with the on-chain `services` hotkey (an integrity cross-check, *not* a cryptographic
-  signature over manifest contents); malformed/hostile manifests become classified records, never
-  crashes; Rich output escapes all manifest-derived strings.
-- **No automatic financial anything** — planning is dry-run; broadcasting requires a matching
-  wallet-owner authorization file (absent by default). `bt.Policy` caps are client-side and are
-  documented as such.
+- Keys are loaded only through the Bittensor SDK from `~/.bittensor`; GammaDesk
+  never prints, stores or transmits key material. Logs redact signatures.
+- Manifest fetching is HTTPS only with private and link-local destinations
+  rejected at every redirect hop (NAT64-aware), a 1 MB cap, a 10 s timeout and at
+  most three redirects. Outbound HTTP clients pin the validated IP and keep the
+  hostname for TLS SNI and the `Host` header.
+- Manifest-declared URLs are re-validated before any signed request is attached
+  to them.
+- Transaction execution needs an exact-scope wallet-owner authorization file.
+  `bt.Policy` is a client-side SDK guardrail, not an on-chain limit.
 
-## What GammaDesk does not claim
+Full threat notes, including the DNS resolver trust assumption:
+[docs/security.md](docs/security.md).
 
-- Local request receipts are **not** on-chain per-request receipts. `gamma_spent` is an aggregate
-  counter keyed by (netuid, service hotkey, hotkey); there is no per-request chain attribution.
-- `bt.Policy` is a **client-side** SDK guardrail enforced before signing, not an on-chain covenant.
-- Cached service catalogs are **not live** results; `last_checked`/`scanned_at` are always shown.
-- Service-reported costs are **not independently guaranteed** by the chain.
-- Paid functionality is **not production-ready** in this build: it is deliberately disabled and
-  marked unverified until the separately authorized funded gate passes (see `docs/gamma-payments.md`).
+## Limitations (short version)
 
-## Limitations (known)
+- No Gamma mint or spend has been executed. The financial gate is closed.
+- No paid Desearch search or paid Chutes inference has been called. The 402
+  insufficient-balance response recorded during testing is not a paid call.
+- Balances and costs are service-reported; the chain does not guarantee them.
+- `gamma_spent` is an aggregate chain counter keyed by (netuid, service hotkey,
+  hotkey). Per-request on-chain attribution does not exist.
+- The console is a static export; the browser holds no keys and signs nothing.
+- Linux and WSL2 only for now; Windows native is untested because the SDK
+  provides no native wheels.
 
-- Windows native is unsupported by the Bittensor SDK; use WSL2/Linux.
-- Manifest schema v1 is informal: 3 of 32 URLs return HTML and 1 was unreachable at audit time;
-  those services are classified, not usable.
-- Balance endpoints are service-authoritative; some are slow (Hippius ~3 s).
-- `gamma mint/spend` are plan-only until the funded gate is authorized.
-- The console is a static export, not a hosted app.
+Complete list: [docs/limitations.md](docs/limitations.md).
 
-## Roadmap
+## Screens
 
-1. Funded micro-payment gate (mint → spend → service credit → paid call → ledger reconciliation)
-   per `docs/gamma-payments.md`, then enable guarded execution for authorized users.
-2. Paid-call adapters behind the same gate (Desearch `/web`, Chutes `/v1/chat/completions`).
-3. Console hosting + richer service health history.
-4. Additional adapters (Trishool, Vidaio, …) driven purely by manifests.
+![Service detail](docs/assets/service-details.png)
+![Usage ledger](docs/assets/usage-ledger.png)
+![Gamma overview](docs/assets/gamma-overview.png)
 
-## Testing
+The console data file `web/console/data.js` is a cached snapshot (block 9,774,655,
+scanned 2026-12-22 00:45 UTC) and the UI labels it as cached. Regenerate it with
+`gammadesk console export --out web/console`.
 
-```bash
-pytest                       # unit + integration + security (offline)
-RUN_LIVE=1 pytest -m live    # live finney + service endpoints (zero funds required)
-```
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, style gates and how to add
+a service adapter. Environment setup is in
+[docs/development/setup.md](docs/development/setup.md); the test layout and markers
+are in [docs/development/testing.md](docs/development/testing.md).
+
+At the last full run: 92 offline tests passed (1 skipped live, 1 deselected
+financial), 13 live tests passed, ruff and bandit clean, pip-audit clean,
+coverage 64 percent. The recorded audit summary is in
+[docs/engineering/verification-summary.md](docs/engineering/verification-summary.md).
+
+## Demo video and submission material
+
+`submission/assets/gammadesk-demo.mp4` is a 2.5 minute narrated, captioned
+walkthrough recorded against live mainnet with zero funds (silent master kept as
+`gammadesk-demo-silent.mp4`). The script is `submission/demo-script.md`, the
+evidence tiers are `submission/final-evidence-register.md`.
+
+## Documentation map
+
+| Document | Contents |
+|---|---|
+| [docs/getting-started.md](docs/getting-started.md) | install, wallet, first workflow, common problems |
+| [docs/cli-reference.md](docs/cli-reference.md) | every command and option |
+| [docs/configuration.md](docs/configuration.md) | state directory, environment variables, cache windows |
+| [docs/services.md](docs/services.md) | registry, manifests, adapters, compatibility tiers |
+| [docs/authentication.md](docs/authentication.md) | hotkey identity and btauth/1 signing |
+| [docs/gamma-payments.md](docs/gamma-payments.md) | gamma concepts, planning, the execution gate, funded runbook |
+| [docs/ledger.md](docs/ledger.md) | receipts, snapshots, reconciliation, exports |
+| [docs/architecture.md](docs/architecture.md) | module layout and data flows |
+| [docs/security.md](docs/security.md) | protections and residual risks |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | known failure modes and fixes |
+| [docs/limitations.md](docs/limitations.md) | what is unverified and why |
+| [docs/demo-runbook.md](docs/demo-runbook.md) | presenting the product |
+| [docs/development/](docs/development/setup.md) | setup and testing |
+| [docs/engineering/decisions.md](docs/engineering/decisions.md) | design decisions and rejected alternatives |
+| [docs/engineering/verification-summary.md](docs/engineering/verification-summary.md) | audit results and hardening history |
 
 ## Hackathon disclosure
 
-GammaDesk was built entirely during the **2026 Bittensor Global Hackathon** (Track 2 — Developer
-Tools & Infrastructure; competition window 27 Nov 2026 – 19 Jan 2027). Development began from a
-blank workspace on 2026-12-22 (first development commit `cd190db`); all application code, tests,
-fixtures, documentation and the console were produced inside the competition window — no
-pre-existing project code was reused. Research/validation scripts from the first week live
-outside this repository. Submission materials are in `submission/` (final evidence register,
-project overview, pitch, demo script, judge Q&A, ScreenCLI report, checklist).
+GammaDesk was built entirely during the 2026 Bittensor Global Hackathon (Track 2:
+Developer Tools and Infrastructure; competition window 27 Nov 2026 to 19 Jan 2027).
+Development began from a blank workspace on 2026-12-22 (first development commit
+`cd190db`); all application code, tests, fixtures, documentation and the console
+were produced inside the competition window. No pre-existing project code was
+reused. Research and validation scripts from the first week live outside this
+repository. Submission materials are in `submission/`.
 
-**Public history note.** This repository's initial commit is a public release snapshot of the
-completed hackathon build (GammaDesk 0.1.0, created 2026-12-22). The full development history —
-the phased implementation, independent code and security audits, hardening, and remediation
-commits — is retained privately by the maintainers as a git bundle. The snapshot exists so that
-public contributor attribution reflects the maintaining account (`zynorr`); commits made from
-this release onward accumulate normally.
+Public history note: the initial commit of this repository is a public release
+snapshot of the completed hackathon build (GammaDesk 0.1.0, created 2026-12-22).
+The full development history, including audits and hardening commits, is retained
+privately by the maintainers as a git bundle, so public contributor attribution
+reflects the maintaining account (`zynorr`). Commits from this release onward
+accumulate normally.
 
 ## License
 
-MIT — see `LICENSE`.
-
-
+MIT. See [LICENSE](LICENSE).

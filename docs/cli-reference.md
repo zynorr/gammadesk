@@ -1,0 +1,91 @@
+﻿# CLI reference
+
+All commands are shown with their current `--help` output checked against the installed build. Global options: `--version` prints the version and quits; `--help` works on every command and subcommand.
+
+## Conventions
+
+- `--json` is available on all data commands and prints machine-readable output to stdout.
+- Exit codes: `0` success, `2` validation or usage error, `3` network, chain or service error, `4` financial authorization required, `5` security violation, `1` unexpected error.
+- Errors print a panel with a remediation line instead of a traceback. Set `GAMMADESK_LOG_LEVEL=DEBUG` for structured logs (sensitive headers are redacted).
+- A selected wallet is required by `balance`, `models` and the `gamma` subcommands (names only; keys stay in `~/.bittensor`).
+
+## Core commands
+
+### `gammadesk doctor [--offline]`
+Checks Python version, SDK import and pin, state directory writability, discovered wallets and the financial gate state. With connectivity (the default) it also prints the current block. Exits non-zero if a critical check fails.
+
+### `gammadesk network`
+Prints the configured network, current block, the TAO/USD oracle values and what the local cache holds (snapshot time, block, service count).
+
+### `gammadesk discover [--refresh] [--offline] [--no-names] [--json]`
+Scans the on-chain `services` registry and refreshes manifests where stale.
+
+- `--refresh`: force a live scan and manifest refetch, ignoring caches.
+- `--offline`: use only the cached snapshot (labelled not live).
+- `--no-names`: skip subnet-name lookups (faster; names appear as `-`).
+- Default: a live scan runs when the cache is missing or older than one hour; otherwise the cached snapshot is used and the note says so.
+
+First live run takes roughly 35 to 60 seconds. Output is a table (SN, service, category, manifest status, gamma, btauth, balance URL, checked time) plus counts per verification class.
+
+### `gammadesk services [--json]`
+Prints the cached catalog with no network access. Errors if no cache exists yet.
+
+### `gammadesk show <netuid|name> [--json]`
+Resolves a NetUID or a name substring against the cached catalog and prints identity, endpoints, payments, publisher match and quick commands. Example: `gammadesk show desearch`, `gammadesk show 22`.
+
+### `gammadesk balance <service> [--json]`
+Makes a signed btauth/1 balance request to the service and prints the result: hotkey, credited/used/remaining USD, HTTP status, latency and the verification label (`signed_hotkey_echo` when the service echoed the signing hotkey). Records a receipt and a balance snapshot in the ledger. Free, read-only.
+
+### `gammadesk models <service> [--limit N] [--json]`
+Lists a service model catalogue. Chutes uses a signed gamma endpoint with USD prices per million tokens; SayGM and Engy are public. Default limit 25 rows.
+
+### `gammadesk ledger [--service S] [--limit N] [--export csv|json] [--out PATH] [--reconcile] [--json]`
+Shows local receipts (default 25 rows) with time, service, operation, HTTP status, latency, reported cost, payment status and verification. `--export` writes CSV or JSON (default `ledger_export.<fmt>`). `--reconcile` compares service-reported cost sums with balance snapshot deltas and prints warnings on drift; a note repeats the aggregate nature of chain spending.
+
+## Wallet
+
+### `gammadesk wallet list [--json]`
+Lists wallet directories and hotkey names under `~/.bittensor/wallets` (names only).
+
+### `gammadesk wallet select <wallet> --hotkey <hotkey>` (alias `-H`)
+Validates the pair exists and stores it in `~/.gammadesk/config.json`. Prints the public hotkey and coldkey addresses.
+
+## Gamma
+
+### `gammadesk gamma balance [--netuid N] [--json]`
+Prints the TAO/USD oracle, the coldkey's gamma balances and deposits. With `--netuid` it also shows `gamma_enabled` and the deposit at the selected hotkey for that subnet.
+
+### `gammadesk gamma deposits [--json]`
+Lists the coldkey's gamma deposits across subnets.
+
+### `gammadesk gamma spent --netuid N [--service-hotkey SS58] [--json]`
+Reads the chain's aggregate `gamma_spent` counter for (netuid, service hotkey, hotkey). The default service hotkey comes from the cached registry. This is a counter per hotkey and service; it cannot be attributed to individual requests.
+
+### `gammadesk gamma quote --netuid N --amount-tao X [--json]`
+Asks the chain what `X` TAO would mint in gamma. Read-only. Prints expected gamma, its USD value (1 gamma = 1 USD), alpha burned, TAO value, quote time and block.
+
+### `gammadesk gamma mint --netuid N --amount-tao X [--daily-cap-gamma G] [--max-spend-tao T] [--dry-run] [--json]`
+Builds a `MintGamma` plan: fee, effects (including the 5 percent quote fall guard), warnings, violations and the client-side policy, labelled `NOT EXECUTED - DRY RUN`. With `--dry-run` it only prints the plan. Without it, execution is attempted and refused with exit code 4 unless the wallet-owner authorization file matches the exact scope.
+
+### `gammadesk gamma spend --netuid N --amount-gamma G [--service NAME] [--service-hotkey SS58] [--max-spend-tao T] [--dry-run] [--json]`
+Builds a `SpendGamma` plan at the registry-verified service hotkey (or the exact hotkey you pass; it must match the on-chain entry). Minimum spend is 0.1 gamma. Without a deposit the plan is returned with a violation. Same dry-run and gate behaviour as `mint`.
+
+## Console
+
+### `gammadesk console export [--out DIR]`
+Writes `data.js` (cached registry plus ledger export) into `DIR` (default `web/console`). Serve that directory with any static server, for example `python -m http.server 8787 --directory web/console`. The page is read-only: no wallet, no signing.
+
+## Example session (zero funds)
+
+```bash
+gammadesk doctor --offline
+gammadesk discover
+gammadesk show desearch
+gammadesk balance desearch
+gammadesk balance chutes
+gammadesk gamma quote --netuid 22 --amount-tao 0.01
+gammadesk gamma mint --netuid 22 --amount-tao 0.01 --daily-cap-gamma 0.5 --dry-run
+gammadesk gamma spend --netuid 22 --amount-gamma 0.5 --service desearch --dry-run
+gammadesk ledger --reconcile
+gammadesk console export --out web/console
+```
