@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Manifest-driven gamma balance adapter for 18 additional services verified live with signed
+  btauth/1 reads (HTTP 200, hotkey echoed): 24 services total.
+- `gammadesk balances [--json]`: batch balance table across every service with a verified adapter.
+
 ## 0.1.0
 
 Initial release.

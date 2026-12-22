@@ -58,6 +58,11 @@ or signed balance requests; they never spend.
    conventions. Say clearly whether a capability is declared in the manifest or was
    actually exercised.
 
+If the service uses the standard gamma balance schema (`{hotkey, credited_usd, used_usd,
+remaining_usd}`) with a `btauth/1` balance URL, no new class is needed: verify it live (HTTP 200,
+hotkey echoed, one of the two path conventions) and add its netuid to `GENERIC_BALANCE_NETUIDS` in
+`src/gammadesk/services/registry.py` with the convention flag.
+
 ## Adding a regression test
 
 Every bug fix gets a test that fails without the fix. Manifest fixtures live in

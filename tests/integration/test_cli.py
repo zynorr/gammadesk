@@ -124,3 +124,42 @@ def test_console_export(gd_home, tmp_path):
     assert data.startswith("window.GAMMADESK_DATA = ")
     assert "Desearch" in data
     assert "NOT live" in data
+
+
+def test_balances_batch(gd_home, monkeypatch):
+    _seed(gd_home)
+    from gammadesk.cli import cmd_services
+    from gammadesk.services import base as svc_base
+
+    class FakeHotkey:
+        ss58_address = "5H1VuT9XA5skWY3giNqtgz9nRX2McvRc5e1mfMXP15ES9u5s"
+
+    class FakeWallet:
+        hotkey = FakeHotkey()
+
+    monkeypatch.setattr(cmd_services, "selected_wallet_or_fail", lambda: FakeWallet())
+    monkeypatch.setattr(
+        svc_base, "signed_headers", lambda *a, **k: {"X-Bittensor-Hotkey": FakeHotkey.ss58_address}
+    )
+    monkeypatch.setattr(svc_base, "ensure_safe_service_url", lambda url, **kw: url)
+
+    def fake_http(self, url, *, headers=None):
+        body = {
+            "hotkey": FakeHotkey.ss58_address,
+            "credited_usd": "1.00",
+            "used_usd": "0.25",
+            "remaining_usd": "0.75",
+        }
+        return 200, body, 5, None
+
+    monkeypatch.setattr(svc_base.BaseServiceAdapter, "_http_get", fake_http)
+
+    r = runner.invoke(app, ["balances"])
+    assert r.exit_code == 0, r.output
+    assert "Desearch" in r.output and "Chutes" in r.output
+    assert "1.00" in r.output and "0.75" in r.output
+    assert "Weir" not in r.output  # no balance adapter for this service
+
+    rj = runner.invoke(app, ["balances", "--json"])
+    assert rj.exit_code == 0, rj.output
+    assert "remaining_usd" in rj.output and "Desearch" in rj.output

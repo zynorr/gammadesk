@@ -13,7 +13,7 @@ been minted or spent, and no paid API call has been made. See [Limitations](#lim
 - **Discovery**: scans the on-chain `services` registry for every subnet, fetches each manifest through a hardened fetcher, and stores a dated snapshot.
 - **Manifest handling**: normalises what it can and classifies what it cannot (`manifest_ok`, `manifest_partial`, stale cache, HTML, unreachable). Publisher hotkeys are cross-checked against the on-chain service hotkey.
 - **Signed requests**: btauth/1 headers produced locally with `bt.http_auth.sign`; the private key never leaves your machine.
-- **Balances and catalogues**: USD balance lookups across six service adapters; model catalogues for Chutes (signed), SayGM and Engy (public).
+- **Balances and catalogues**: USD balance lookups across 24 services (six service-specific adapters plus 18 manifest-verified gamma-balance services; `gammadesk balances`); model catalogues for Chutes (signed), SayGM and Engy (public).
 - **Gamma**: chain state reads, live mint quotes, and SDK transaction plans with fees, effects and client-side policy. Plans are dry runs; broadcasting requires a wallet-owner authorization file and is refused otherwise.
 - **Ledger and console**: SQLite receipts with verification levels, balance snapshots, reconciliation and CSV/JSON export; `gammadesk console export` writes data for the static read-only console in `web/console/` (no wallet, keys or signing in the browser).
 
@@ -41,8 +41,14 @@ signing hotkey back (zero funds). Paid endpoints have not been called on any ser
 | Hippius | 75 | Signed balance request |
 | Targon | 4 | Signed balance request |
 
-Discovery covers every entry in the current registry scan; executable adapters exist for the six
-services above. Paid operations are not implemented in this build.
+18 further services share the standard gamma balance schema and are handled by the manifest-driven
+adapter (verified 2026-12-22; one signed balance request each via `gammadesk balances`):
+SN19 blockmachine, 23 Trishool, 24 ms.computer sandboxes, 26 Pocket, 34 Yugos, 51 Lium,
+67 Harnyx Research, 76 Ormas, 81 Reliquary, 85 VIDAIO, 90 KubeTEE, 91 Ephemeris, 94 Cathedral,
+105 Beam, 116 Carbon, 118 Ditto, 127 Zils, 130 Atlasbox.
+
+Discovery covers every entry in the current registry scan; 24 services have a verified balance
+adapter. Paid operations are not implemented in this build.
 
 ## Requirements
 
@@ -73,6 +79,7 @@ gammadesk discover             # registry scan plus manifest fetch (35-60 s the 
 gammadesk services             # cached catalog, works offline afterwards
 gammadesk show desearch        # manifest, endpoints, payments, quick commands
 gammadesk balance desearch     # signed btauth/1 balance request
+gammadesk balances             # all 24 verified services in one table
 gammadesk ledger               # local receipts with verification levels
 ```
 

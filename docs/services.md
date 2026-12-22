@@ -1,4 +1,4 @@
-﻿# Services and manifests
+# Services and manifests
 
 ## The on-chain registry
 
@@ -40,7 +40,7 @@ What each scan saw on 2026-12-22 (block 9,775,155): 32 entries, 31 of 32 manifes
 
 ## Adapters
 
-Discovery covers every registry entry. Executable adapters are a smaller, tested set. Each adapter subclasses `BaseServiceAdapter`, which provides signing, HTTP with URL safety, ledger recording and the hotkey echo check.
+Discovery covers every registry entry; 24 services have a verified balance adapter. Six have service-specific classes with extra capabilities (table below). 18 more share the standard gamma balance schema and use the manifest-driven `ManifestBalanceAdapter` (`services/generic.py`), which reads `balance_url` from the manifest and takes the path convention from `services/registry.py::GENERIC_BALANCE_NETUIDS`. All adapters subclass `BaseServiceAdapter`, which provides signing, HTTP with URL safety, ledger recording and the hotkey echo check.
 
 | Service | NetUID | Balance endpoint | Signing detail | Other verified capability |
 |---|---:|---|---|---|
@@ -51,7 +51,34 @@ Discovery covers every registry entry. Executable adapters are a smaller, tested
 | Hippius | 75 | `/api/billing/gamma/balance` | `?hotkey=<ss58>` inside the signed path | None beyond balance |
 | Targon | 4 | `/tha/v3/me/balance` | `?hotkey=<ss58>` inside the signed path | None beyond balance |
 
-Balance responses share one schema: `{hotkey, credited_usd, used_usd, remaining_usd}` as decimal strings. GammaDesk verifies the echoed `hotkey` equals the signing identity and labels the receipt `signed_hotkey_echo` when it does.
+Balance responses share one schema: `{hotkey, credited_usd, used_usd, remaining_usd}` as decimal strings (some providers add fields such as `balance_usd` or `currency`; SN67 returns only `remaining_usd`). GammaDesk verifies the echoed `hotkey` equals the signing identity and labels the receipt `signed_hotkey_echo` when it does.
+
+### Manifest-verified balance services
+
+18 further services were verified live on 2026-12-22 with a signed btauth/1 GET (HTTP 200 and the signing hotkey echoed). They need no service-specific class.
+
+| NetUID | Service | Signed path |
+|---:|---|---|
+| 19 | blockmachine | `?hotkey=<ss58>` |
+| 23 | Trishool | `?hotkey=<ss58>` |
+| 24 | ms.computer sandboxes | `?hotkey=<ss58>` |
+| 26 | Pocket | `?hotkey=<ss58>` |
+| 34 | Yugos | bare path |
+| 51 | Lium | `?hotkey=<ss58>` |
+| 67 | Harnyx Research | bare path |
+| 76 | Ormas | `?hotkey=<ss58>` |
+| 81 | Reliquary | `?hotkey=<ss58>` |
+| 85 | VIDAIO | `?hotkey=<ss58>` |
+| 90 | KubeTEE | `?hotkey=<ss58>` |
+| 91 | Ephemeris | `?hotkey=<ss58>` |
+| 94 | Cathedral | `?hotkey=<ss58>` |
+| 105 | Beam | `?hotkey=<ss58>` |
+| 116 | Carbon | `?hotkey=<ss58>` |
+| 118 | Ditto | `?hotkey=<ss58>` |
+| 127 | Zils | `?hotkey=<ss58>` |
+| 130 | Atlasbox | `?hotkey=<ss58>` |
+
+`gammadesk balances` runs all 24 in one table. SN117 EveryFrame answered HTTP 402 to an unfunded hotkey and is not counted as verified; services without a verified balance adapter stay unadapted and `balance` reports them as unsupported.
 
 Paid operations (Desearch search, Chutes chat) are not executable in this build. Adapters can prepare request previews; calling them raises the financial gate.
 

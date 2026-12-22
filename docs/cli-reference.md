@@ -1,4 +1,4 @@
-﻿# CLI reference
+# CLI reference
 
 All commands are shown with their current `--help` output checked against the installed build. Global options: `--version` prints the version and quits; `--help` works on every command and subcommand.
 
@@ -35,6 +35,9 @@ Resolves a NetUID or a name substring against the cached catalog and prints iden
 
 ### `gammadesk balance <service> [--json]`
 Makes a signed btauth/1 balance request to the service and prints the result: hotkey, credited/used/remaining USD, HTTP status, latency and the verification label (`signed_hotkey_echo` when the service echoed the signing hotkey). Records a receipt and a balance snapshot in the ledger. Free, read-only.
+
+### `gammadesk balances [--json]`
+Signed btauth/1 balance lookup for every service with a verified adapter (24 at the 2026-12-22 scan: six service-specific adapters plus 18 manifest-verified gamma-balance services). Prints one table: HTTP status, verification label, credited/used/remaining USD and an error note. Per-service failures are isolated: the command still exits 0 and lists the failure; use `gammadesk balance <service>` for a single strict check. `--json` prints the rows as a JSON array. A full run makes one signed GET per service and took about 47 s.
 
 ### `gammadesk models <service> [--limit N] [--json]`
 Lists a service model catalogue. Chutes uses a signed gamma endpoint with USD prices per million tokens; SayGM and Engy are public. Default limit 25 rows.

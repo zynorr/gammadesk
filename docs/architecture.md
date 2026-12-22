@@ -62,6 +62,7 @@ src/gammadesk/
   services/
     base.py            adapter base: signed GET, URL re-validation, ledger recording, echo check
     registry.py        adapter lookup by NetUID or name
+    generic.py         ManifestBalanceAdapter: manifest-driven balance for verified services
     desearch.py chutes.py saygm.py engy.py hippius.py targon.py
   wallet/
     manager.py         wallet/hotkey name listing and selection (never key material)
