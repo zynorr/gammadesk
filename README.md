@@ -4,6 +4,8 @@
 
 **One hotkey for every paid Bittensor service.**
 
+[Watch the 2-minute demo video](https://www.loom.com/share/cc423993369a47a4988626d07de925e8)
+
 GammaDesk is a Python CLI and read-only web console for Bittensor's on-chain paid services. It
 discovers services from the chain's `services` registry, normalises their manifests, signs requests
 locally with your Bittensor hotkey (btauth/1), reads balances, plans Gamma payments as dry runs, and
